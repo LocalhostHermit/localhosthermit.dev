@@ -1,0 +1,38 @@
+baseURL = "https://localhosthermit.dev/"
+locale = "en-US"
+title = "LocalhostHermit"
+theme = "archie"
+copyright = "LocalhostHermit"
+enableRobotsTXT = true
+
+[markup.highlight]
+  style = "monokai"
+
+[params]
+  mode = "toggle"          # light/dark theme button
+  useCDN = false           # serve fonts and icons from this site, no third parties
+  mainSections = ["posts"] # only posts are listed as writing; projects have their own section
+  description = "Projects by LocalhostHermit, and where to find them."
+
+# Profile links, shown as icons in the home page's Contact section.
+[[params.social]]
+  name = "GitHub"
+  icon = "simple:github"
+  url = "https://github.com/LocalhostHermit"
+[[params.social]]
+  name = "X"
+  icon = "simple:x"
+  url = "https://x.com/localhosthermit"
+[[params.social]]
+  name = "Bluesky"
+  icon = "simple:bluesky"
+  url = "https://bsky.app/profile/localhosthermit.bsky.social"
+[[params.social]]
+  name = "Hacker News"
+  icon = "simple:ycombinator"
+  url = "https://news.ycombinator.com/user?id=localhosthermit"
+[[params.social]]
+  name = "Reddit"
+  icon = "simple:reddit"
+  url = "https://www.reddit.com/user/localhosthermit"
+
