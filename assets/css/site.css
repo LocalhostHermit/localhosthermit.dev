@@ -11,6 +11,13 @@
 .project .readmore + .readmore { margin-left: 1rem; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .project-links a + a { margin-left: 1rem; }
+/* Recent activity: date, then "project verb thing". Opts out of Archie's "* " list markers and hanging indent. */
+.activity { list-style: none; padding: 0; margin: 0; }
+.activity li { display: flex; gap: 1rem; padding: 0.3rem 0; text-indent: 0; }
+.activity li::before { content: none; }
+.activity time { flex: none; width: 3.5rem; opacity: 0.7; font-variant-numeric: tabular-nums; }
+.activity .what { min-width: 0; overflow-wrap: anywhere; }
+.activity .what a.item { border-bottom-width: 1px; border-block-end-width: 1px; }
 /* Contact: "Find me on" followed by icon-only profile links. */
 .find-me { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.9rem; margin-top: 1rem; }
 .find-me a { border: none; border-block-end: none; font-size: 1.35rem; line-height: 1; padding: 0.2rem; border-radius: 4px; }

@@ -5,6 +5,16 @@ theme = "archie"
 copyright = "LocalhostHermit"
 enableRobotsTXT = true
 
+# GitHub responses for the home page's recent activity are cached for an hour,
+# so the preview server doesn't call GitHub on every rebuild.
+[caches.getresource]
+  dir = ":cacheDir/:project"
+  maxAge = "1h"
+
+# The only outside URLs the build may fetch: GitHub's repo API, for recent activity.
+[security.http]
+  urls = ['^https://api\.github\.com/repos/']
+
 [markup.highlight]
   style = "monokai"
 

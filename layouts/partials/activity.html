@@ -1,0 +1,56 @@
+{{- /*
+  Recent activity: each project's latest GitHub releases and the site's own posts, newest first.
+  Releases are fetched from the GitHub API when the site is built, so visitors' browsers never contact GitHub.
+  The repo list comes from the "repo" field of each file in content/projects/.
+  Set HUGO_GITHUB_TOKEN to raise GitHub's rate limit (60 requests an hour without a token).
+  If GitHub can't be reached, releases are left out and the build carries on.
+*/ -}}
+{{- $headers := dict "Accept" "application/vnd.github+json" -}}
+{{- with getenv "HUGO_GITHUB_TOKEN" -}}
+  {{- $headers = merge $headers (dict "Authorization" (printf "Bearer %s" .)) -}}
+{{- end -}}
+{{- $opts := dict "headers" $headers -}}
+
+{{- $items := slice -}}
+{{- with site.GetPage "/projects" -}}
+{{- range .Pages -}}
+  {{- $project := . -}}
+  {{- $repo := strings.TrimPrefix "https://github.com/" .Params.repo -}}
+
+  {{- with try (resources.GetRemote (printf "https://api.github.com/repos/%s/releases?per_page=5" $repo) $opts) -}}
+    {{- with .Err -}}{{- warnf "activity: releases for %s: %s" $repo . -}}{{- end -}}
+    {{- with .Value -}}
+      {{- range . | transform.Unmarshal -}}
+        {{- if not (or .draft .prerelease) -}}
+        {{- $items = $items | append (dict
+              "date" (time .published_at)
+              "project" $project
+              "verb" "released"
+              "text" .tag_name
+              "url" .html_url) -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- end -}}
+
+{{- range where (where site.RegularPages "Type" "in" site.Params.mainSections) "Params.hidden" "ne" true -}}
+  {{- $items = $items | append (dict
+        "date" .Date
+        "verb" "Posted"
+        "text" .Title
+        "url" .RelPermalink) -}}
+{{- end -}}
+
+{{- with $items }}
+<h2 class="section-heading">Recent activity</h2>
+<ul class="activity">
+  {{- range first 8 (sort . "date" "desc") }}
+  <li>
+    <time datetime="{{ .date.Format "2006-01-02" }}">{{ .date | time.Format "Jan 2" }}</time>
+    <span class="what">{{ with .project }}<a href="{{ .RelPermalink }}">{{ .Title }}</a> {{ end }}{{ .verb }} <a class="item" href="{{ .url }}">{{ .text }}</a></span>
+  </li>
+  {{- end }}
+</ul>
+{{- end }}

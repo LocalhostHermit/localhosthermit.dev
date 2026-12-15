@@ -1,4 +1,4 @@
-{{- /* Home: about (content/about.md), projects (content/projects/), the latest posts if there are any, then contact (content/contact.md). */ -}}
+{{- /* Home: about (content/about.md), projects (content/projects/), recent activity (project releases and posts), the latest posts if there are any, then contact (content/contact.md). */ -}}
 <!DOCTYPE html>
 <html lang="{{ .Site.Language.Lang }}">
 	{{ partial "header.html" . }}
@@ -19,6 +19,8 @@
 				{{ partial "project-item.html" . }}
 				{{ end }}
 				{{ end }}
+
+				{{ partial "activity.html" . }}
 
 				{{ $posts := where (where .Site.RegularPages "Type" "in" .Site.Params.mainSections) "Params.hidden" "ne" true }}
 				{{ with $posts }}
