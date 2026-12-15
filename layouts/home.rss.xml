@@ -1,6 +1,6 @@
 {{- /*
-  The site's RSS feed (/rss.xml): posts only, the same pages as the home
-  page's Writing section. Projects, About and Contact stay out of it.
+  The site's RSS feed (/rss.xml): posts only, the same pages as /posts/ and
+  the home page's Posts section. Projects, About and Contact stay out of it.
   Based on Hugo's built-in rss.xml, without the author fields the site
   doesn't set.
 */ -}}
@@ -14,7 +14,7 @@
 	<channel>
 		<title>{{ site.Title }}</title>
 		<link>{{ .Permalink }}</link>
-		<description>Writing by {{ site.Title }}</description>
+		<description>Posts by {{ site.Title }}</description>
 		<generator>Hugo</generator>
 		<language>{{ site.Language.Locale }}</language>
 		{{- with site.Copyright }}

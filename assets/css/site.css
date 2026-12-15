@@ -34,3 +34,15 @@ html[data-theme="dark"] header { border-color: var(--color-border-dark, #0066ff)
 /* Theme button: one icon per mode; the script hides all but the current one. */
 .theme-icon { display: inline-flex; }
 .theme-icon[hidden] { display: none; }
+/* Post lists (home page and /posts/): date, then title, without Archie's "* " markers. */
+.post-list { list-style: none; padding: 0; margin: 0; }
+.post-list li { display: flex; gap: 1rem; padding: 0.3rem 0; text-indent: 0; }
+.post-list li::before { content: none; }
+.post-list time { flex: none; width: 7.5rem; opacity: 0.7; font-variant-numeric: tabular-nums; }
+.section-heading a { border: none; border-block-end: none; }
+/* RSS icon beside the Posts heading: its bottom sits on the text's baseline and it's as tall as
+   the capitals (0.711em is Roboto Mono's cap height, 1456/2048), so it lines up at any heading size. */
+.rss-link { border: none; border-block-end: none; margin-left: 0.35rem; }
+.rss-link svg { width: 0.711em; height: 0.711em; max-width: none; max-height: none; max-inline-size: none; max-block-size: none; vertical-align: baseline; } /* Archie caps every svg at 1rem */
+.rss-link:hover { opacity: 0.6; }
+.rss-link:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }

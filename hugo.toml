@@ -12,6 +12,10 @@ disableKinds = ["taxonomy", "term"]
 [outputFormats.rss]
   baseName = "rss"
 
+# Sections (/posts/) get a page but no feed of their own: /rss.xml already lists the posts.
+[outputs]
+  section = ["html"]
+
 # GitHub responses for the home page's recent activity are cached for an hour,
 # so the preview server doesn't call GitHub on every rebuild.
 [caches.getresource]

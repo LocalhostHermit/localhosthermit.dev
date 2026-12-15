@@ -1,0 +1,2 @@
+{{- /* RSS icon linking to the feed, shown beside the Posts heading on the home page and /posts/. The icon is assets/icons/rss.svg. */ -}}
+<a class="rss-link" href="{{ "rss.xml" | relURL }}" title="RSS feed">{{ (resources.Get "icons/rss.svg").Content | safeHTML }}<span class="sr-only">RSS feed</span></a>

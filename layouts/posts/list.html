@@ -1,0 +1,12 @@
+{{- /* /posts/: every post, newest first. The RSS icon sits beside the title. */ -}}
+{{ define "main" }}
+<main>
+	<h1 class="page-title">{{ .Title }} {{ partial "rss-link.html" . }}</h1>
+	{{ with where .RegularPages "Params.hidden" "ne" true }}
+	{{ partial "post-list.html" . }}
+	{{ else }}
+	<p>No posts yet.</p>
+	{{ end }}
+	<p><a href="{{ "/" | relURL }}">⟵ Home</a></p>
+</main>
+{{ end }}

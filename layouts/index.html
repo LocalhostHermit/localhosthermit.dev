@@ -1,4 +1,4 @@
-{{- /* Home: about (content/about.md), projects (content/projects/), recent activity (project releases and posts), the latest posts if there are any, then contact (content/contact.md). */ -}}
+{{- /* Home: about (content/about.md), projects (content/projects/), the 5 newest posts (content/posts/), recent activity (project releases and posts), then contact (content/contact.md). */ -}}
 <!DOCTYPE html>
 <html lang="{{ .Site.Language.Lang }}">
 	{{ partial "header.html" . }}
@@ -20,20 +20,17 @@
 				{{ end }}
 				{{ end }}
 
-				{{ partial "activity.html" . }}
+				{{ with site.GetPage "/posts" }}
+				<h2 class="section-heading"><a href="{{ .RelPermalink }}">{{ .Title }}</a> {{ partial "rss-link.html" . }}</h2>
+				{{ with where .RegularPages "Params.hidden" "ne" true }}
+				{{ partial "post-list.html" (first 5 .) }}
+				{{ if gt (len .) 5 }}<p><a href="{{ "posts/" | relURL }}">All {{ len . }} posts</a></p>{{ end }}
+				{{ else }}
+				<p>No posts yet.</p>
+				{{ end }}
+				{{ end }}
 
-				{{ $posts := where (where .Site.RegularPages "Type" "in" .Site.Params.mainSections) "Params.hidden" "ne" true }}
-				{{ with $posts }}
-				<h2 class="section-heading">Writing</h2>
-				{{ range first 5 . }}
-				<section class="list-item">
-					<h1 class="title"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h1>
-					<time>{{ dateFormat ":date_medium" .Date }}</time>
-					<br>{{ template "partials/pagedescription.html" . }}
-					<a class="readmore" href="{{ .RelPermalink }}">Read more ⟶</a>
-				</section>
-				{{ end }}
-				{{ end }}
+				{{ partial "activity.html" . }}
 
 				{{ with site.GetPage "/contact" }}
 				<h2 class="section-heading">{{ .Title }}</h2>
