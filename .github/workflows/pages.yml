@@ -1,0 +1,65 @@
+# Builds the site with Hugo and publishes it with GitHub Pages: on every push to main, once a day
+# (so new project releases reach the home page's Recent activity without a commit), and by hand.
+# Needs Pages set to "GitHub Actions" in the repo's settings.
+name: Website
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '15 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+env:
+  # The same Hugo as the local preview. Its checksum is from the release's hugo_<version>_checksums.txt.
+  HUGO_VERSION: 0.172.3
+  HUGO_SHA256: b05a8b1bb32e36b4e87e83b9f3ea26ccb1376c52385b9e9b919ddcf4832ad57f
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          submodules: true # the Archie theme in themes/archie
+
+      - name: Install Hugo
+        run: |
+          file="hugo_extended_${HUGO_VERSION}_linux-amd64.tar.gz"
+          curl -fsSLO "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/${file}"
+          echo "${HUGO_SHA256}  ${file}" | sha256sum -c -
+          tar -xzf "${file}" hugo
+          sudo install -m 755 hugo /usr/local/bin/hugo
+          hugo version
+
+      - id: pages
+        uses: actions/configure-pages@v5
+
+      - name: Build
+        run: hugo --gc --minify --baseURL "${{ steps.pages.outputs.base_url }}/"
+        env:
+          # Raises GitHub's API rate limit for Recent activity (layouts/partials/activity.html).
+          HUGO_GITHUB_TOKEN: ${{ github.token }}
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: public
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
