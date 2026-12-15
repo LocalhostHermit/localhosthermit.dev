@@ -1,0 +1,20 @@
+/* Small additions on top of Archie. */
+/* Home page section headings: larger, with a rule above and below. */
+.section-heading {
+  margin: 3rem 0 1rem;
+  padding: 0.5rem 0;
+  font-size: 1.6rem;
+  border-top: 2px solid color-mix(in srgb, currentColor 25%, transparent);
+  border-bottom: 2px solid color-mix(in srgb, currentColor 25%, transparent);
+}
+.section-heading.first { margin-top: 1.5rem; }
+.project .readmore + .readmore { margin-left: 1rem; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.project-links a + a { margin-left: 1rem; }
+/* Contact: "Find me on" followed by icon-only profile links. */
+.find-me { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.9rem; margin-top: 1rem; }
+.find-me a { border: none; border-block-end: none; font-size: 1.35rem; line-height: 1; padding: 0.2rem; border-radius: 4px; }
+.find-me a:hover { opacity: 0.6; }
+.find-me a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+/* Footer: smaller than body text (Archie's monospace otherwise reads larger than the paragraphs). */
+.footer-info { font-size: 0.8rem; opacity: 0.8; width: 100%; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 1rem; }

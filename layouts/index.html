@@ -1,0 +1,49 @@
+{{- /* Home: about (content/about.md), projects (content/projects/), the latest posts if there are any, then contact (content/contact.md). */ -}}
+<!DOCTYPE html>
+<html lang="{{ .Site.Language.Lang }}">
+	{{ partial "header.html" . }}
+	<body>
+		<div class="content">
+			{{ partial "head.html" . }}
+
+			<main class="list">
+				{{ with site.GetPage "/about" }}
+				<h2 class="section-heading first">{{ .Title }}</h2>
+				<div class="about">{{ .Content }}</div>
+				{{ end }}
+
+
+				<h2 class="section-heading">Projects</h2>
+				{{ with .Site.GetPage "/projects" }}
+				{{ range .Pages.ByWeight }}
+				{{ partial "project-item.html" . }}
+				{{ end }}
+				{{ end }}
+
+				{{ $posts := where (where .Site.RegularPages "Type" "in" .Site.Params.mainSections) "Params.hidden" "ne" true }}
+				{{ with $posts }}
+				<h2 class="section-heading">Writing</h2>
+				{{ range first 5 . }}
+				<section class="list-item">
+					<h1 class="title"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h1>
+					<time>{{ dateFormat ":date_medium" .Date }}</time>
+					<br>{{ template "partials/pagedescription.html" . }}
+					<a class="readmore" href="{{ .RelPermalink }}">Read more ⟶</a>
+				</section>
+				{{ end }}
+				{{ end }}
+
+				{{ with site.GetPage "/contact" }}
+				<h2 class="section-heading">{{ .Title }}</h2>
+				<div class="contact">{{ .Content }}</div>
+				<p class="find-me">Find me on
+					{{- range site.Params.social }}
+					<a href="{{ .url }}" rel="me" title="{{ .name }}"><i class="si si-{{ strings.TrimPrefix "simple:" .icon }}" aria-hidden="true"></i><span class="sr-only">{{ .name }}</span></a>
+					{{- end }}
+				</p>
+				{{ end }}
+			</main>
+			{{ partial "footer.html" . }}
+		</div>
+	</body>
+</html>

@@ -13,6 +13,7 @@ enableRobotsTXT = true
   useCDN = false           # serve fonts and icons from this site, no third parties
   mainSections = ["posts"] # only posts are listed as writing; projects have their own section
   description = "Projects by LocalhostHermit, and where to find them."
+  customCSS = ["css/site.css"]
 
 # Profile links, shown as icons in the home page's Contact section.
 [[params.social]]

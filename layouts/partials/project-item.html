@@ -1,0 +1,7 @@
+{{- /* One project in a list: the title links to the project's page on this site. Used on the home page. */ -}}
+<section class="list-item project">
+	<h1 class="title"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h1>
+	<p>{{ .Description }}</p>
+	<a class="readmore" href="{{ .Params.site }}">{{ (urls.Parse .Params.site).Host }}</a>
+	<a class="readmore" href="{{ .Params.repo }}">Source</a>
+</section>
