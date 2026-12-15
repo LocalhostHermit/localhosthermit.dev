@@ -59,3 +59,12 @@ header .main { font-size: clamp(1.25rem, 7.2vw, 2rem); }
    without Archie's "# " marker. */
 header .main h1.site-title { font-size: inherit; margin: 0; }
 header .main h1.site-title::before { content: none; }
+
+/* Code block badges hang from the code box's top edge. Archie positions them against the outer
+   .highlight wrapper, which starts 15px above the box, so they floated in the gap, and browsers
+   placed them differently. */
+.highlight pre { position: relative; padding-top: 2.25rem; }
+/* Archie has no badge for PowerShell, so its blocks showed no label. */
+.highlight pre code[class*="language-powershell"]::before { content: "powershell"; background: #012456; color: #ffffff; }
+/* Chroma's PowerShell lexer marks the ":" in a URL as an error (red box); show it as plain text. */
+.highlight pre code.language-powershell span[style*="background-color:#1e0010"] { color: inherit !important; background: none !important; }
