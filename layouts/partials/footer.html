@@ -1,7 +1,11 @@
-{{- /* Footer: copyright on the left, credit line on the right. The profile links live in the home page's Contact section. */ -}}
+{{- /* Footer: copyright on the left, credit line on the right. The profile links live in the home page's Contact section.
+  Also the back-to-top button (fixed bottom right) and its script. */ -}}
 <footer>
   <div class="footer-info">
     <span>© {{ dateFormat "2006" now }} {{ .Site.Copyright }}.</span>
     <span>Built with <a href="https://gohugo.io">Hugo</a> and the <a href="https://github.com/athul/archie">Archie</a> theme.</span>
   </div>
+  <a href="#" class="to-top is-hidden" aria-label="Back to top" title="Back to top">{{ (resources.Get "icons/arrow-up.svg").Content | safeHTML }}</a>
+  {{- $toTop := resources.Get "js/to-top.js" | minify | fingerprint }}
+  <script src="{{ $toTop.RelPermalink }}" integrity="{{ $toTop.Data.Integrity }}" defer></script>
 </footer>

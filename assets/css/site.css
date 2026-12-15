@@ -68,3 +68,23 @@ header .main h1.site-title::before { content: none; }
 .highlight pre code[class*="language-powershell"]::before { content: "powershell"; background: #012456; color: #ffffff; }
 /* Chroma's PowerShell lexer marks the ":" in a URL as an error (red box); show it as plain text. */
 .highlight pre code.language-powershell span[style*="background-color:#1e0010"] { color: inherit !important; background: none !important; }
+
+/* Back-to-top button, fixed bottom right. Hidden near the top of the page (to-top.js). */
+.to-top {
+	position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 10;
+	display: flex; align-items: center; justify-content: center;
+	width: 2.75rem; height: 2.75rem; border-radius: 50%;
+	color: var(--color-text, #232333); background: var(--color-background, #ffffff);
+	border: 2px solid color-mix(in srgb, currentColor 25%, transparent);
+	border-bottom: 2px solid color-mix(in srgb, currentColor 25%, transparent);
+	transition: opacity 0.2s, visibility 0.2s;
+}
+.to-top svg { width: 1.25rem; height: 1.25rem; }
+/* Hover and focus use Archie's link style (red fill in light mode, green in dark); the border steps aside. */
+.to-top:hover, .to-top:focus { border-color: transparent; }
+.to-top.is-hidden { opacity: 0; visibility: hidden; }
+html[data-theme="dark"] .to-top:not(:hover):not(:focus) { color: var(--color-text-dark, #ffffff); background: var(--color-background-dark, #202124); }
+@media (prefers-color-scheme: dark) {
+	html[data-theme="system"] .to-top:not(:hover):not(:focus) { color: var(--color-text-dark, #ffffff); background: var(--color-background-dark, #202124); }
+}
+@media (prefers-reduced-motion: reduce) { .to-top { transition: none; } }
