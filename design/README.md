@@ -7,6 +7,10 @@ Sources for the images in static/. Hugo doesn't build this folder.
   animates it; Chrome, Edge and Safari show its first frame. favicon.ico and
   apple-touch-icon.png use that first frame.
 
-render.cjs writes static/og.png, static/favicon.ico and static/apple-touch-icon.png:
+The header shows the GIF beside the site name; static/wizard-still.png (its first frame) replaces it
+when the visitor has reduced motion turned on.
+
+render.cjs writes static/og.png, static/favicon.ico, static/apple-touch-icon.png and
+static/wizard-still.png:
 
     node design/render.cjs <path to playwright-core> <chrome executable>

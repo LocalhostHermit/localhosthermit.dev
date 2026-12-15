@@ -46,3 +46,8 @@ html[data-theme="dark"] header { border-color: var(--color-border-dark, #0066ff)
 .rss-link svg { width: 0.711em; height: 0.711em; max-width: none; max-height: none; max-inline-size: none; max-block-size: none; vertical-align: baseline; } /* Archie caps every svg at 1rem */
 .rss-link:hover { opacity: 0.6; }
 .rss-link:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+/* Party Wizard beside the site name in the header (decorative). */
+header .main { display: flex; align-items: center; gap: 0.5rem; }
+.title-wizard { display: flex; }
+.title-wizard img { width: 3rem; height: 3rem; border: none; border-radius: 0; padding: 0; margin: 0; }

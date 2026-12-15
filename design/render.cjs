@@ -1,8 +1,9 @@
 // Renders static/og.png from og.html, and the still favicons from the first frame of
 // party-wizard.gif, with headless Chrome. static/favicon.gif is party-wizard.gif itself.
 //   node design/render.cjs <path to playwright-core> <chrome executable>
-// Writes static/og.png (1200x630), static/favicon.ico (16, 32, 48) and
-// static/apple-touch-icon.png (180, the wizard at its original 128px on white).
+// Writes static/og.png (1200x630), static/favicon.ico (16, 32, 48),
+// static/apple-touch-icon.png (180, the wizard at its original 128px on white) and
+// static/wizard-still.png (128, transparent: the header shows it when motion is reduced).
 const fs = require("fs");
 const path = require("path");
 const { chromium } = require(process.argv[2]);
@@ -34,10 +35,11 @@ const FRAME = 0; // the red robe: the frame Chrome, Edge and Safari show for the
       g.drawImage(image, at, at, inner, inner);
       return c.toDataURL("image/png").split(",")[1];
     };
-    return { 16: draw(16, 16), 32: draw(32, 32), 48: draw(48, 48), 180: draw(180, 128, "#ffffff") };
+    return { 16: draw(16, 16), 32: draw(32, 32), 48: draw(48, 48), 128: draw(128, 128), 180: draw(180, 128, "#ffffff") };
   }, { gif, frame: FRAME });
   const png = (s) => Buffer.from(pngs[s], "base64");
   fs.writeFileSync(out("apple-touch-icon.png"), png(180));
+  fs.writeFileSync(out("wizard-still.png"), png(128));
 
   // favicon.ico: an ICO header and directory, followed by the 16, 32 and 48px PNGs as they are.
   const sizes = [16, 32, 48], head = Buffer.alloc(6 + 16 * sizes.length);
