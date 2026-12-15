@@ -1,0 +1,8 @@
+{{- /* GitHub Pages serves 404.html for any address that doesn't exist. Archie's 404.html is empty. */ -}}
+{{ define "main" }}
+<main>
+	<h1>Page not found</h1>
+	<p>There's no page at this address. It may have moved, or the link has a typo.</p>
+	<p><a href="{{ site.Home.RelPermalink }}">⟵ Home</a></p>
+</main>
+{{ end }}

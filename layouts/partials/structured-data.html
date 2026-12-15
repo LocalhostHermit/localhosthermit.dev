@@ -1,0 +1,9 @@
+{{- /*
+  JSON-LD for the home page: the site, and LocalhostHermit with the profiles from
+  params.social, so search engines can tie them to one identity.
+*/ -}}
+{{- $profiles := slice }}
+{{- range site.Params.social }}{{ $profiles = $profiles | append .url }}{{ end }}
+{{- $person := dict "@type" "Person" "@id" (printf "%s#person" site.Home.Permalink) "name" site.Title "url" site.Home.Permalink "sameAs" $profiles }}
+{{- $website := dict "@type" "WebSite" "@id" (printf "%s#website" site.Home.Permalink) "name" site.Title "url" site.Home.Permalink "description" site.Params.description "inLanguage" site.Language.Lang "publisher" (dict "@id" (printf "%s#person" site.Home.Permalink)) }}
+<script type="application/ld+json">{{ dict "@context" "https://schema.org" "@graph" (slice $website $person) | jsonify | safeJS }}</script>

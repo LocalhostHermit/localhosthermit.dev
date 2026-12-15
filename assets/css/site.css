@@ -51,3 +51,8 @@ html[data-theme="dark"] header { border-color: var(--color-border-dark, #0066ff)
 header .main { display: flex; align-items: center; gap: 0.5rem; }
 .title-wizard { display: flex; }
 .title-wizard img { width: 3rem; height: 3rem; border: none; border-radius: 0; padding: 0; margin: 0; }
+
+/* The home page's <h1> is the header's site name: same look as the plain link on other pages,
+   without Archie's "# " marker. */
+header .main h1.site-title { font-size: inherit; margin: 0; }
+header .main h1.site-title::before { content: none; }

@@ -1,0 +1,12 @@
+{{- /* Archie's baseof.html with lang on <html>, where browsers and search engines read it. */ -}}
+<!DOCTYPE html>
+<html lang="{{ site.Language.Lang }}">
+    {{- partial "header.html" . -}}
+    <body>
+        <div class="content">
+        {{- partial "head.html" . -}}
+        {{- block "main" . }}{{- end }}
+        {{- partial "footer.html" . -}}
+        </div>
+    </body>
+</html>

@@ -4,10 +4,12 @@
   - the toggle script is fingerprinted, so browsers never run a stale copy
   - Archie's inline "feathericon" template is gone: only Archie's footer used it, and the site has its own footer
   - the Party Wizard GIF sits after the site name; with reduced motion it's a still frame
+  - on the home page the site name is an <h1>
 */ -}}
 <header>
 	<div class="main">
-		<a href="{{ absLangURL "/" }}">{{ .Site.Title }}</a>
+		{{- /* The site name is the home page's one <h1>; other pages have their own <h1>. */}}
+		{{ if .IsHome }}<h1 class="site-title"><a href="{{ absLangURL "/" }}">{{ .Site.Title }}</a></h1>{{ else }}<a href="{{ absLangURL "/" }}">{{ .Site.Title }}</a>{{ end }}
 		<picture class="title-wizard">
 			<source srcset="/wizard-still.png" media="(prefers-reduced-motion: reduce)">
 			<img src="/favicon.gif" alt="" width="128" height="128">
