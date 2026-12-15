@@ -50,7 +50,10 @@ html[data-theme="dark"] header { border-color: var(--color-border-dark, #0066ff)
 /* Party Wizard beside the site name in the header (decorative). */
 header .main { display: flex; align-items: center; gap: 0.5rem; }
 .title-wizard { display: flex; }
-.title-wizard img { width: 3rem; height: 3rem; border: none; border-radius: 0; padding: 0; margin: 0; }
+/* Bigger site name and wizard than before (Archie's name is 1.5rem). Both shrink with the screen
+   width on phones, so they stay on one line down to 320px. */
+header .main { font-size: clamp(1.25rem, 7.2vw, 2rem); }
+.title-wizard img { width: clamp(2.75rem, 14vw, 4rem); height: clamp(2.75rem, 14vw, 4rem); border: none; border-radius: 0; padding: 0; margin: 0; }
 
 /* The home page's <h1> is the header's site name: same look as the plain link on other pages,
    without Archie's "# " marker. */
