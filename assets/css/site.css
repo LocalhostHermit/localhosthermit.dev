@@ -25,3 +25,12 @@
 .find-me a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 /* Footer: smaller than body text (Archie's monospace otherwise reads larger than the paragraphs). */
 .footer-info { font-size: 0.8rem; opacity: 0.8; width: 100%; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 1rem; }
+/* Dotted rule under the header, matching the one above the footer (purple in light mode, blue in dark). */
+header { border-bottom: 0.4rem dotted var(--color-border, #663399); padding-bottom: 1rem; }
+html[data-theme="dark"] header { border-color: var(--color-border-dark, #0066ff); }
+@media (prefers-color-scheme: dark) {
+  html[data-theme="system"] header { border-color: var(--color-border-dark, #0066ff); }
+}
+/* Theme button: one icon per mode; the script hides all but the current one. */
+.theme-icon { display: inline-flex; }
+.theme-icon[hidden] { display: none; }

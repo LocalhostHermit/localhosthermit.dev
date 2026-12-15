@@ -1,0 +1,25 @@
+{{- /*
+  The site's version of Archie's head.html (the visible header). Changes from Archie's:
+  - the theme button holds all three mode icons from assets/icons/; the script shows the current one
+  - the toggle script is fingerprinted, so browsers never run a stale copy
+  - Archie's inline "feathericon" template is gone: only Archie's footer used it, and the site has its own footer
+*/ -}}
+<header>
+	<div class="main">
+		<a href="{{ absLangURL "/" }}">{{ .Site.Title }}</a>
+	</div>
+	<nav>
+		{{ range .Site.Menus.main }}
+		<a href="{{ .URL }}">{{ .Name }}</a>
+		{{ end }}
+		{{ if eq .Site.Params.mode "toggle" -}}
+		<button id="dark-mode-toggle" class="nav-toggle" onclick="toggleTheme()" aria-label="Theme: System" type="button">
+			{{- range slice "system" "light" "dark" }}
+			<span class="theme-icon" data-mode="{{ . }}"{{ if ne . "system" }} hidden{{ end }}>{{ (resources.Get (printf "icons/theme-%s.svg" .)).Content | safeHTML }}</span>
+			{{- end }}
+		</button>
+		{{- $toggle := resources.Get "js/themetoggle.js" | minify | fingerprint }}
+		<script src="{{ $toggle.RelPermalink }}" integrity="{{ $toggle.Data.Integrity }}"></script>
+		{{ end }}
+	</nav>
+</header>

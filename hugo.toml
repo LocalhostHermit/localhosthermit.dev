@@ -19,7 +19,7 @@ enableRobotsTXT = true
   style = "monokai"
 
 [params]
-  mode = "toggle"          # light/dark theme button
+  mode = "toggle"          # theme button: System (default), Light, Dark
   useCDN = false           # serve fonts and icons from this site, no third parties
   mainSections = ["posts"] # only posts are listed as writing; projects have their own section
   description = "Projects by LocalhostHermit, and where to find them."
