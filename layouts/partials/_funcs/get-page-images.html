@@ -1,0 +1,26 @@
+{{- /*
+  The link preview image of a page. It replaces Hugo's built-in partial of the same name, which
+  Hugo's Open Graph and Twitter card tags call. Returns a list of one dict with Permalink and
+  RelPermalink:
+  - the first entry of the page's images: front matter, if it has one;
+  - for a post without one, an image made at build time (partials/og-post-image.html);
+  - otherwise the site's images param (og.png).
+*/ -}}
+{{- $img := "" }}
+{{- with .Params.images }}
+	{{- $img = index . 0 }}
+	{{- with resources.GetMatch $img }}{{ $img = . }}{{ end }}
+{{- else }}
+	{{- if and .IsPage (eq .Section "posts") }}
+		{{- $img = partial "og-post-image.html" . }}
+	{{- else }}
+		{{- $img = index site.Params.images 0 }}
+	{{- end }}
+{{- end }}
+{{- if reflect.IsMap $img }}{{ $img = dict "Permalink" $img.Permalink "RelPermalink" $img.RelPermalink }}
+{{- else if eq (printf "%T" $img) "string" }}
+	{{- if (urls.Parse $img).Scheme }}{{ $img = dict "Permalink" $img "RelPermalink" $img }}
+	{{- else }}{{ $img = dict "Permalink" (absURL $img) "RelPermalink" (relURL $img) }}{{ end }}
+{{- else }}{{ $img = dict "Permalink" $img.Permalink "RelPermalink" $img.RelPermalink }}
+{{- end }}
+{{- return (slice $img) }}

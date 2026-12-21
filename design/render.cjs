@@ -1,4 +1,5 @@
-// Renders static/og.png from og.html, and the still favicons from the first frame of
+// Renders static/og.png from og.html, assets/images/og-post.png (the background of each post's
+// generated preview image) from og-post.html, and the still favicons from the first frame of
 // party-wizard.gif, with headless Chrome. static/favicon.gif is party-wizard.gif itself.
 //   node design/render.cjs <path to playwright-core> <chrome executable>
 // Writes static/og.png (1200x630), static/favicon.ico (16, 32, 48),
@@ -17,6 +18,9 @@ const FRAME = 0; // the red robe: the frame Chrome, Edge and Safari show for the
   await og.goto("file://" + path.join(here, "og.html"));
   await og.evaluate(() => document.fonts.ready);
   await og.screenshot({ path: out("og.png") });
+  await og.goto("file://" + path.join(here, "og-post.html"));
+  await og.evaluate(() => document.fonts.ready);
+  await og.screenshot({ path: path.join(here, "..", "assets", "images", "og-post.png") });
 
   // Decode one GIF frame with Chrome's ImageDecoder and draw it at each size on a canvas.
   const gif = fs.readFileSync(path.join(here, "party-wizard.gif")).toString("base64");

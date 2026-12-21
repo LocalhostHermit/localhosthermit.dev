@@ -42,9 +42,8 @@ disableKinds = ["taxonomy", "term"]
   # standard names. All of them, and og.png, come from design/ (see design/README.md).
   # favicon.gif is the animated Party Wizard (Archie's tag labels it image/png; browsers go by the file).
   favicon = "/favicon.gif"
-  # Link preview image: Hugo's Open Graph and Twitter card tags read images, Archie's own og:image tag reads og_image.
+  # Link preview image for pages without their own (posts get a generated one: partials/_funcs/get-page-images.html).
   images = ["og.png"]
-  og_image = "og.png"
 
 # Profile links, shown as icons in the home page's Contact section.
 [[params.social]]
