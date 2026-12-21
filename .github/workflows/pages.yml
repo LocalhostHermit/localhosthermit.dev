@@ -19,11 +19,6 @@ concurrency:
   group: pages
   cancel-in-progress: true
 
-env:
-  # The same Hugo as the local preview. Its checksum is from the release's hugo_<version>_checksums.txt.
-  HUGO_VERSION: 0.172.3
-  HUGO_SHA256: b05a8b1bb32e36b4e87e83b9f3ea26ccb1376c52385b9e9b919ddcf4832ad57f
-
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -32,14 +27,8 @@ jobs:
         with:
           submodules: true # the Archie theme in themes/archie
 
-      - name: Install Hugo
-        run: |
-          file="hugo_extended_${HUGO_VERSION}_linux-amd64.tar.gz"
-          curl -fsSLO "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/${file}"
-          echo "${HUGO_SHA256}  ${file}" | sha256sum -c -
-          tar -xzf "${file}" hugo
-          sudo install -m 755 hugo /usr/local/bin/hugo
-          hugo version
+      # The same Hugo as the local preview; the version is in .github/actions/install-hugo/action.yml.
+      - uses: ./.github/actions/install-hugo
 
       - id: pages
         uses: actions/configure-pages@v5
