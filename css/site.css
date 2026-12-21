@@ -97,3 +97,16 @@ html[data-theme="dark"] .to-top:not(:hover):not(:focus) { color: var(--color-tex
 /* "Shared on" under a post's date (partials/shared-on.html): platform icons as links, no underline. */
 .shared-on a { border: none; margin-left: 0.35rem; }
 .shared-on .si { font-size: 0.95em; }
+
+/* /activity/: a collapsible section per year (## 2026) and per month (### December). The heading
+   is the toggle; a triangle after it shows whether it's open. */
+.activity-year, .activity-month { margin: 0; }
+.activity-year > summary, .activity-month > summary { display: block; list-style: none; cursor: pointer; }
+.activity-year > summary::-webkit-details-marker, .activity-month > summary::-webkit-details-marker { display: none; }
+.activity-year > summary h2, .activity-month > summary h3 { display: inline; }
+.activity-year > summary h2 { font-size: 1.3rem; }
+.activity-month > summary h3 { font-size: 1.05rem; }
+.activity-year > summary { margin: 2rem 0 0.25rem; }
+.activity-month > summary { margin: 1rem 0 0.25rem; }
+.activity-year > summary::after, .activity-month > summary::after { content: " ▸"; opacity: 0.6; }
+.activity-year[open] > summary::after, .activity-month[open] > summary::after { content: " ▾"; }

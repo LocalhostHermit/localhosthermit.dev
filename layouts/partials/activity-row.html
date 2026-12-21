@@ -1,0 +1,11 @@
+{{- /*
+  One row of an activity list (home page and /activity/): the date, then "project verb thing".
+  Several items on one day show the date only on the first, the newest; the others keep it for
+  screen readers. Takes a dict: item (from partials/activity-items.html) and showDate.
+*/ -}}
+{{- with .item }}
+  <li>
+    <time datetime="{{ .date.Format "2006-01-02" }}">{{ if $.showDate }}{{ .date | time.Format "Jan 2" }}{{ else }}<span class="sr-only">{{ .date | time.Format "Jan 2" }}</span>{{ end }}</time>
+    <span class="what">{{ with .project }}<a href="{{ .RelPermalink }}">{{ .Title }}</a> {{ end }}{{ .verb }} <a href="{{ .url }}">{{ .text }}</a></span>
+  </li>
+{{- end }}

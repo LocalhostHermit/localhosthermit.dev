@@ -1,0 +1,52 @@
+{{- /*
+  /activity/: every release and post (partials/activity-items.html), newest first, in a collapsible
+  section per year and per month. Open: the newest month with any items, the months that reach into
+  the last 15 days (today and the 14 before it), and the years holding them. On Jan 14 December and
+  January are open; on Jan 15 only January, or December while January has nothing. The build sets
+  that from its own date; js/activity-window.js redoes it with the visitor's date, so it stays right
+  between daily builds.
+*/ -}}
+{{ define "main" }}
+<main>
+	<h1 class="page-title">{{ .Title }}</h1>
+	{{- with partial "activity-items.html" . }}
+	{{- $rows := slice }}
+	{{- range . }}{{ $rows = $rows | append (merge . (dict "year" (.date.Format "2006") "month" (.date.Format "2006-01"))) }}{{ end }}
+	{{- $since := (now.AddDate 0 0 -14).Format "2006-01-02" }}
+	{{- $newest := (index $rows 0).month }}
+	{{- $years := slice }}
+	{{- range $rows }}{{ if not (in $years .year) }}{{ $years = $years | append .year }}{{ end }}{{ end }}
+	{{- range $year := $years }}
+	{{- $inYear := where $rows "year" $year }}
+	{{- $months := slice }}
+	{{- range $inYear }}{{ if not (in $months .month) }}{{ $months = $months | append .month }}{{ end }}{{ end }}
+	{{- $yearOpen := false }}
+	{{- range $months }}{{ if or (eq . $newest) (ge (((time (printf "%s-01" .)).AddDate 0 1 -1).Format "2006-01-02") $since) }}{{ $yearOpen = true }}{{ end }}{{ end }}
+	<details class="activity-year" data-year="{{ $year }}"{{ if $yearOpen }} open{{ end }}>
+		<summary><h2>{{ $year }}</h2></summary>
+		{{- range $month := $months }}
+		{{- $start := time (printf "%s-01" $month) }}
+		{{- $end := ($start.AddDate 0 1 -1).Format "2006-01-02" }}
+		{{- $isNewest := eq $month $newest }}
+		<details class="activity-month" data-end="{{ $end }}"{{ if $isNewest }} data-newest{{ end }}{{ if or $isNewest (ge $end $since) }} open{{ end }}>
+			<summary><h3>{{ $start | time.Format "January" }}</h3></summary>
+			<ul class="activity">
+			{{- $day := "" }}
+			{{- range where $inYear "month" $month }}
+			{{- $date := .date.Format "2006-01-02" }}
+			{{- partial "activity-row.html" (dict "item" . "showDate" (ne $date $day)) }}
+			{{- $day = $date }}
+			{{- end }}
+			</ul>
+		</details>
+		{{- end }}
+	</details>
+	{{- end }}
+	{{- $script := resources.Get "js/activity-window.js" | minify | fingerprint }}
+	<script src="{{ $script.RelPermalink }}" integrity="{{ $script.Data.Integrity }}" defer></script>
+	{{- else }}
+	<p>Nothing yet.</p>
+	{{- end }}
+	<p><a href="{{ "/" | relURL }}">⟵ Home</a></p>
+</main>
+{{ end }}
