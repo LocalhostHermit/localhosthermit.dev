@@ -34,6 +34,9 @@ disableKinds = ["taxonomy", "term"]
   useCDN = false           # serve fonts and icons from this site, no third parties
   mainSections = ["posts"] # only posts are listed as writing; projects have their own section
   description = "Projects by LocalhostHermit, and where to find them."
+  # Every post has one category: "blog" for general posts, or one of these projects.
+  # Each id is also the file name of the project's page, content/projects/<id>.md.
+  projects = ["crdesk", "almost-arc"]
   customCSS = ["css/site.css"]
   # Browser tab icon. static/favicon.ico and static/apple-touch-icon.png are found by their
   # standard names. All of them, and og.png, come from design/ (see design/README.md).

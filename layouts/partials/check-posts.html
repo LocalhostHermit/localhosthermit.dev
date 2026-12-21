@@ -1,0 +1,55 @@
+{{- /*
+  Stops the build when a post's category or share text is wrong, so problems show up before
+  anything is published or shared. Called once, from the home page template.
+
+  Every post needs exactly one category: "blog", or a project id from hugo.toml's params.projects.
+
+  social: is optional. It holds the exact text to share on each platform:
+    social:
+      bluesky: "…"
+      x: "…"
+  No text for a platform means the post isn't shared there. The sharing script
+  (scripts/share.mjs) adds the post's link itself, so the limits below leave room for it:
+  - bluesky: 300 characters. The link goes in a link card, not the text, so it isn't counted.
+    Bluesky counts graphemes; this counts code points, which is the same for plain text and
+    slightly stricter for emoji made of several code points.
+  - x: 280, counted the way X counts: most characters 1, emoji and CJK characters 2, and every
+    link 23. The script adds a blank line and the post's link, which take 25 of the 280.
+*/ -}}
+{{- $limits := dict "bluesky" 300 "x" 255 }}
+{{- range where site.RegularPages "Section" "posts" }}
+	{{- $file := "" }}
+	{{- with .File }}{{ $file = .Path }}{{ end }}
+	{{- $category := .Params.category }}
+	{{- $known := slice "blog" | append site.Params.projects }}
+	{{- if not $category }}
+		{{- errorf "%s: no category. Add category: with one of: %s" $file (delimit $known ", ") }}
+	{{- else if not (partial "category.html" $category) }}
+		{{- errorf "%s: unknown category %q. Use one of: %s (projects are listed in hugo.toml, params.projects)" $file $category (delimit $known ", ") }}
+	{{- end }}
+	{{- with .Params.social }}
+		{{- if not (reflect.IsMap .) }}
+			{{- errorf "%s: social: must list one text per platform, like social: {bluesky: \"…\", x: \"…\"}" $file }}
+		{{- else }}
+			{{- range $platform, $text := . }}
+				{{- $limit := index $limits $platform }}
+				{{- if not $limit }}
+					{{- errorf "%s: social: unknown platform %q. Sharing supports: %s" $file $platform (delimit (slice "bluesky" "x") ", ") }}
+				{{- else if or (ne (printf "%T" $text) "string") (not (strings.TrimSpace $text)) }}
+					{{- errorf "%s: social.%s is empty. Remove it to skip %s, or write the text" $file $platform $platform }}
+				{{- else }}
+					{{- $length := strings.RuneCount $text }}
+					{{- if eq $platform "x" }}
+						{{- /* Links count 23; characters outside X's light ranges count 2. */}}
+						{{- $counted := replaceRE `https?://\S+` "xxxxxxxxxxxxxxxxxxxxxxx" $text }}
+						{{- $heavy := findRE `[^\x{0000}-\x{10FF}\x{2000}-\x{200D}\x{2010}-\x{201F}\x{2032}-\x{2037}]` $counted }}
+						{{- $length = add (strings.RuneCount $counted) (len $heavy) }}
+					{{- end }}
+					{{- if gt $length $limit }}
+						{{- errorf "%s: social.%s is %d characters; the limit is %d (%s)" $file $platform $length $limit (cond (eq $platform "x") "280, minus 25 for the link" "300; the link goes in a card") }}
+					{{- end }}
+				{{- end }}
+			{{- end }}
+		{{- end }}
+	{{- end }}
+{{- end }}

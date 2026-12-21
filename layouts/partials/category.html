@@ -1,0 +1,23 @@
+{{- /*
+  Looks up a post category by id and returns its name, page and feed:
+    (partial "category.html" "crdesk") → dict "id" "crdesk" "name" "crdesk" "page" <the project's page> "feed" "/projects/crdesk/rss.xml"
+  "blog" is the general category (/blog/); the others are the projects listed in hugo.toml's params.projects.
+  Returns nothing for an unknown id.
+*/ -}}
+{{- $id := . }}
+{{- $result := dict }}
+{{- if eq $id "blog" }}
+	{{- with site.GetPage "/blog" }}
+		{{- $result = dict "id" $id "name" .Title "page" . }}
+	{{- end }}
+{{- else if in site.Params.projects $id }}
+	{{- with site.GetPage (printf "/projects/%s" $id) }}
+		{{- $result = dict "id" $id "name" .Title "page" . }}
+	{{- end }}
+{{- end }}
+{{- with $result }}
+	{{- with (.page.OutputFormats.Get "rss") }}
+		{{- $result = merge $result (dict "feed" .RelPermalink) }}
+	{{- end }}
+{{- end }}
+{{- return $result }}
