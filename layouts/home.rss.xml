@@ -1,39 +1,5 @@
 {{- /*
-  The site's RSS feed (/rss.xml): posts only, the same pages as /posts/ and
-  the home page's Posts section. Projects, About and Contact stay out of it.
-  Based on Hugo's built-in rss.xml, without the author fields the site
-  doesn't set.
+  The full feed (/rss.xml): every post, whatever its category. Its items carry their category and
+  their share text for the sharing script; see partials/feed.html.
 */ -}}
-{{- $pages := where (where site.RegularPages "Type" "in" site.Params.mainSections) "Params.hidden" "ne" true }}
-{{- $limit := site.Config.Services.RSS.Limit }}
-{{- if ge $limit 1 }}
-	{{- $pages = $pages | first $limit }}
-{{- end }}
-{{- printf "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?>" | safeHTML }}
-<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
-	<channel>
-		<title>{{ site.Title }}</title>
-		<link>{{ .Permalink }}</link>
-		<description>Posts by {{ site.Title }}</description>
-		<generator>Hugo</generator>
-		<language>{{ site.Language.Locale }}</language>
-		{{- with site.Copyright }}
-		<copyright>{{ . }}</copyright>
-		{{- end }}
-		{{- with $pages }}
-		<lastBuildDate>{{ (index .ByLastmod.Reverse 0).Lastmod.Format "Mon, 02 Jan 2006 15:04:05 -0700" | safeHTML }}</lastBuildDate>
-		{{- end }}
-		{{- with .OutputFormats.Get "RSS" }}
-		{{ printf "<atom:link href=%q rel=\"self\" type=%q />" .Permalink .MediaType | safeHTML }}
-		{{- end }}
-		{{- range $pages }}
-		<item>
-			<title>{{ .Title }}</title>
-			<link>{{ .Permalink }}</link>
-			<pubDate>{{ .PublishDate.Format "Mon, 02 Jan 2006 15:04:05 -0700" | safeHTML }}</pubDate>
-			<guid>{{ .Permalink }}</guid>
-			<description>{{ .Summary | transform.XMLEscape | safeHTML }}</description>
-		</item>
-		{{- end }}
-	</channel>
-</rss>
+{{- partial "feed.html" (dict "page" . "posts" (partial "posts.html" "") "description" (printf "Posts by %s" site.Title) "full" true) -}}

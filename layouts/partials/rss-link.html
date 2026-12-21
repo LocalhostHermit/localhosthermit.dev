@@ -1,2 +1,8 @@
-{{- /* RSS icon linking to the feed, shown beside the Posts heading on the home page and /posts/. The icon is assets/icons/rss.svg. */ -}}
-<a class="rss-link" href="{{ "rss.xml" | relURL }}" title="RSS feed">{{ (resources.Get "icons/rss.svg").Content | safeHTML }}<span class="sr-only">RSS feed</span></a>
+{{- /*
+  RSS icon linking to a page's feed, shown beside a heading. Pages with their own feed (/blog/, each
+  project) link to it; the others (the home page, /posts/) link to the full feed, /rss.xml.
+  The icon is assets/icons/rss.svg.
+*/ -}}
+{{- $feed := "rss.xml" | relURL }}
+{{- with .OutputFormats.Get "rss" }}{{ $feed = .RelPermalink }}{{ end }}
+<a class="rss-link" href="{{ $feed }}" title="RSS feed">{{ (resources.Get "icons/rss.svg").Content | safeHTML }}<span class="sr-only">RSS feed</span></a>

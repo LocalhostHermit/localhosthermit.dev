@@ -1,0 +1,17 @@
+{{- /*
+  Filters above the list on /posts/: All, Blog, then each project. Each one is a link to
+  /posts/?category=<id>; js/post-filter.js handles the click without reloading, shows only that
+  category's posts, and points the RSS icon at that category's feed. Hidden until the script runs:
+  without it, every post is listed.
+*/ -}}
+<nav class="category-filter" aria-label="Show posts from" hidden>
+	<a href="{{ "posts/" | relURL }}" data-category="">All</a>
+	{{- range slice "blog" | append site.Params.projects }}
+	{{- with partial "category.html" . }}
+	<a href="{{ "posts/" | relURL }}?category={{ .id }}" data-category="{{ .id }}" data-feed="{{ .feed }}">{{ .name }}</a>
+	{{- end }}
+	{{- end }}
+</nav>
+<p class="category-empty" hidden>No posts in this category yet.</p>
+{{- $filter := resources.Get "js/post-filter.js" | minify | fingerprint }}
+<script src="{{ $filter.RelPermalink }}" integrity="{{ $filter.Data.Integrity }}" defer></script>

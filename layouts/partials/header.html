@@ -6,6 +6,7 @@
   - lang moved to <html> (in _default/baseof.html and index.html)
   - no og:image tag of its own: Hugo's Open Graph and Twitter card tags give the page's image
     (partials/_funcs/get-page-images.html)
+  - each page links the feed that matches it (its own, or the full feed for the home page and /posts/)
 */ -}}
 <head>
 	<meta charset="utf-8" />
@@ -26,9 +27,12 @@
 	{{- if ne .Kind "404" }}<link rel="canonical" href="{{ .Permalink }}">{{ end }}
 	{{- if .IsHome }}{{ partial "structured-data.html" . }}{{ end }}
 	<meta name="description" content="{{ with .Description }}{{ . }}{{ else }}{{if .IsPage}}{{ .Summary }}{{ else }}{{ with .Site.Params.description }}{{ . }}{{ end }}{{ end }}{{ end }}" />
-	{{ with .OutputFormats.Get "rss" -}}
-	{{ printf `<link rel="%s" type="%s" href="%s" title="%s" />` .Rel .MediaType.Type .Permalink $.Site.Title | safeHTML }}
-	{{ end -}}
+	{{- /* The page's own feed: /blog/ and each project page have one; the home page and /posts/ use the full feed. */}}
+	{{- $feed := .OutputFormats.Get "rss" }}
+	{{- if and (not $feed) (eq .Section "posts") (not .IsPage) }}{{ $feed = site.Home.OutputFormats.Get "rss" }}{{ end }}
+	{{- with $feed }}
+	{{ printf `<link rel="%s" type="%s" href="%s" title="%s" />` .Rel .MediaType.Type .Permalink (cond $.IsHome $.Site.Title (printf "%s: %s" $.Site.Title $.Title)) | safeHTML }}
+	{{- end }}
 
 	{{- template "_internal/opengraph.html" . -}}
 	{{- template "_internal/twitter_cards.html" . -}}

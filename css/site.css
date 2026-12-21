@@ -88,3 +88,9 @@ html[data-theme="dark"] .to-top:not(:hover):not(:focus) { color: var(--color-tex
 	html[data-theme="system"] .to-top:not(:hover):not(:focus) { color: var(--color-text-dark, #ffffff); background: var(--color-background-dark, #202124); }
 }
 @media (prefers-reduced-motion: reduce) { .to-top { transition: none; } }
+
+/* Category filters on /posts/ (partials/category-filter.html): links in a row, the current one bold. */
+.category-filter { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; margin: 0 0 1.25rem; }
+.category-filter[hidden], .post-list li[hidden] { display: none; }
+.category-filter a[aria-current] { font-weight: bold; border-block-end-color: transparent; border-bottom-color: transparent; }
+.category-filter a:focus:not(:focus-visible) { outline: none; background-color: transparent; color: inherit; } /* keep the focus box for keyboard use only */

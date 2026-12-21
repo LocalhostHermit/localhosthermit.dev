@@ -1,0 +1,12 @@
+{{- /*
+  Returns the published posts, newest first: all of them, or one category's.
+    (partial "posts.html" "")       → every post
+    (partial "posts.html" "crdesk") → crdesk's updates
+  Used by the home page, /posts/, /blog/, the project pages and every feed, so they always agree.
+  Drafts are already left out of the live build by Hugo; hidden: true leaves a post out of lists too.
+*/ -}}
+{{- $posts := where (where site.RegularPages "Section" "posts") "Params.hidden" "ne" true }}
+{{- with . }}
+	{{- $posts = where $posts "Params.category" . }}
+{{- end }}
+{{- return $posts.ByDate.Reverse }}

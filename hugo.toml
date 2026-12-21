@@ -67,3 +67,14 @@ disableKinds = ["taxonomy", "term"]
   icon = "simple:reddit"
   url = "https://www.reddit.com/user/localhosthermit"
 
+# The site's own CSS and browser JS live in css/ and js/; assets/ keeps the icons, fonts and images.
+# All three are mounted into Hugo's assets, so templates load them with resources.Get as before.
+[[module.mounts]]
+  source = "assets"
+  target = "assets"
+[[module.mounts]]
+  source = "css"
+  target = "assets/css"
+[[module.mounts]]
+  source = "js"
+  target = "assets/js"

@@ -1,0 +1,11 @@
+{{- /*
+  One category's feed: /blog/rss.xml for "blog" posts, /projects/<id>/rss.xml for a project's
+  updates. The home page has its own template, home.rss.xml (the full feed).
+*/ -}}
+{{- $category := "blog" }}
+{{- $description := printf "Posts by %s" site.Title }}
+{{- if eq .Section "projects" }}
+	{{- $category = .File.ContentBaseName }}
+	{{- $description = printf "Updates about %s, by %s" .Title site.Title }}
+{{- end }}
+{{- partial "feed.html" (dict "page" . "posts" (partial "posts.html" $category) "description" $description) -}}

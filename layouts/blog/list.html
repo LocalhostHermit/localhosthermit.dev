@@ -1,0 +1,12 @@
+{{- /* /blog/: the posts in the "blog" category, newest first. Its feed is /blog/rss.xml. */ -}}
+{{ define "main" }}
+<main>
+	<h1 class="page-title">{{ .Title }} {{ partial "rss-link.html" . }}</h1>
+	{{ with partial "posts.html" "blog" }}
+	{{ partial "post-list.html" . }}
+	{{ else }}
+	<p>No posts yet.</p>
+	{{ end }}
+	<p><a href="{{ "/" | relURL }}">⟵ Home</a></p>
+</main>
+{{ end }}

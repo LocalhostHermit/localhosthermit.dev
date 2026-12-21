@@ -23,7 +23,7 @@
 
 				{{ with site.GetPage "/posts" }}
 				<h2 class="section-heading"><a href="{{ .RelPermalink }}">{{ .Title }}</a> {{ partial "rss-link.html" . }}</h2>
-				{{ with where .RegularPages "Params.hidden" "ne" true }}
+				{{ with partial "posts.html" "" }}
 				{{ partial "post-list.html" (first 5 .) }}
 				{{ if gt (len .) 5 }}<p><a href="{{ "posts/" | relURL }}">All {{ len . }} posts</a></p>{{ end }}
 				{{ else }}

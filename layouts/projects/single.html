@@ -1,4 +1,4 @@
-{{- /* A project's page: name, one-line description, links, then whatever is written in its Markdown file. */ -}}
+{{- /* A project's page: name, one-line description, links, whatever is written in its Markdown file, then its updates (posts with this project's category). */ -}}
 {{ define "main" }}
 <main>
 	<article>
@@ -14,6 +14,15 @@
 				</p>
 				<section class="body">
 					{{ .Content }}
+				</section>
+				<section class="updates">
+					{{- /* The heading opens /posts/ filtered to this project. */}}
+					<h2 id="updates"><a href="{{ "posts/" | relURL }}?category={{ .File.ContentBaseName }}">Updates</a> {{ partial "rss-link.html" . }}</h2>
+					{{ with partial "posts.html" .File.ContentBaseName }}
+					{{ partial "post-list.html" . }}
+					{{ else }}
+					<p>No updates yet.</p>
+					{{ end }}
 				</section>
 				<p><a href="{{ "/" | relURL }}">⟵ Home</a></p>
 			</div>

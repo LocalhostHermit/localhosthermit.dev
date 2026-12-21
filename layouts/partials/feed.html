@@ -1,0 +1,59 @@
+{{- /*
+  Writes an RSS feed of posts. Used by home.rss.xml (the full feed, /rss.xml) and rss.xml (one
+  category's feed: /blog/rss.xml, /projects/<id>/rss.xml). Takes:
+    page:        the page the feed belongs to
+    posts:       the posts to list, newest first
+    description: the channel's description
+    full:        true for the full feed, whose items also carry their category and their share
+                 text (see below)
+
+  Each item in the full feed has a <category> with the post's category id, and the fields the
+  sharing script (scripts/share.mjs) reads, in the lh: namespace that feed readers ignore:
+    <lh:social platform="bluesky">…</lh:social>   the exact text from the post's social: front matter
+    <lh:image>…</lh:image>                         the link card image: the page's og:image (partials/_funcs/get-page-images.html)
+    <lh:summary>…</lh:summary>                     the link card description: the post's description:, or its summary
+  Based on Hugo's built-in rss.xml, without the author fields the site doesn't set.
+*/ -}}
+{{- $page := .page }}
+{{- $full := .full }}
+{{- $pages := .posts }}
+{{- $limit := site.Config.Services.RSS.Limit }}
+{{- if ge $limit 1 }}
+	{{- $pages = $pages | first $limit }}
+{{- end }}
+{{- printf "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?>" | safeHTML }}
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"{{ if $full }} xmlns:lh="https://localhosthermit.dev/ns/sharing"{{ end }}>
+	<channel>
+		<title>{{ if $page.IsHome }}{{ site.Title }}{{ else }}{{ site.Title }}: {{ $page.Title }}{{ end }}</title>
+		<link>{{ $page.Permalink }}</link>
+		<description>{{ .description }}</description>
+		<generator>Hugo</generator>
+		<language>{{ site.Language.Locale }}</language>
+		{{- with site.Copyright }}
+		<copyright>{{ . }}</copyright>
+		{{- end }}
+		{{- with $pages }}
+		<lastBuildDate>{{ (index .ByLastmod.Reverse 0).Lastmod.Format "Mon, 02 Jan 2006 15:04:05 -0700" | safeHTML }}</lastBuildDate>
+		{{- end }}
+		{{- with $page.OutputFormats.Get "RSS" }}
+		{{ printf "<atom:link href=%q rel=\"self\" type=%q />" .Permalink .MediaType | safeHTML }}
+		{{- end }}
+		{{- range $pages }}
+		<item>
+			<title>{{ .Title }}</title>
+			<link>{{ .Permalink }}</link>
+			<pubDate>{{ .PublishDate.Format "Mon, 02 Jan 2006 15:04:05 -0700" | safeHTML }}</pubDate>
+			<guid>{{ .Permalink }}</guid>
+			<description>{{ .Summary | transform.XMLEscape | safeHTML }}</description>
+			{{- if $full }}
+			<category>{{ .Params.category }}</category>
+			{{- range $platform, $text := .Params.social }}
+			<lh:social platform="{{ $platform }}">{{ $text | transform.XMLEscape | safeHTML }}</lh:social>
+			{{- end }}
+			<lh:image>{{ (index (partial "_funcs/get-page-images" .) 0).Permalink }}</lh:image>
+			<lh:summary>{{ (or .Description (.Summary | plainify | htmlUnescape)) | strings.TrimSpace | transform.XMLEscape | safeHTML }}</lh:summary>
+			{{- end }}
+		</item>
+		{{- end }}
+	</channel>
+</rss>

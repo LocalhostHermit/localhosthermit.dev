@@ -1,8 +1,9 @@
-{{- /* /posts/: every post, newest first. The RSS icon sits beside the title. */ -}}
+{{- /* /posts/: every post, newest first, with links that filter the list by category. The RSS icon sits beside the title. */ -}}
 {{ define "main" }}
 <main>
 	<h1 class="page-title">{{ .Title }} {{ partial "rss-link.html" . }}</h1>
-	{{ with where .RegularPages "Params.hidden" "ne" true }}
+	{{ partial "category-filter.html" . }}
+	{{ with partial "posts.html" "" }}
 	{{ partial "post-list.html" . }}
 	{{ else }}
 	<p>No posts yet.</p>
