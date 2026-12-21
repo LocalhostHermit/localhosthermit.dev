@@ -10,6 +10,19 @@
 		"social": {
 			"bluesky": "localhosthermit.dev has posts now: project updates and general ones, with an RSS feed for each project. This is the first, and a test of sharing them here.",
 			"x": "localhosthermit.dev has posts now, with an RSS feed for each project. This is the first, and a test of sharing them here."
+		},
+		"shared": {
+			"bluesky": {
+				"status": "posted",
+				"at": "2026-12-21T08:07:44.277Z",
+				"url": "https://bsky.app/profile/localhosthermit.bsky.social/post/3n563h5bcik2l"
+			},
+			"x": {
+				"status": "failed",
+				"at": "2026-12-21T08:07:44.510Z",
+				"attempts": 1,
+				"error": "posting: 401 {\n  \"title\": \"Unauthorized\",\n  \"type\": \"about:blank\",\n  \"status\": 401,\n  \"detail\": \"Unauthorized\"\n}"
+			}
 		}
 	}
 }
