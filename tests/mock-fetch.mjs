@@ -3,7 +3,9 @@
 //   MOCK_MODE  "ok" (default) | "refuse" (the platform answers 400) | "no-answer" (the connection drops)
 //              The mode only affects the request that creates a post.
 //   MOCK_LOG   a file; each created post is appended to it as one JSON line
+//   MOCK_RELEASES  a JSON file: { "<owner>/<repo>": [GitHub release objects] }, for GitHub's releases API
 import { appendFileSync } from "node:fs";
+import { readFileSync, existsSync } from "node:fs";
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
 
@@ -28,6 +30,13 @@ globalThis.fetch = async (input, init = {}) => {
 		case "api.x.com/2/tweets":
 			if (!init.headers?.authorization?.startsWith("OAuth ")) return json({ title: "Unauthorized" }, 401);
 			return create(JSON.parse(init.body)) ?? json({ data: { id: String(Date.now()), text: "" } }, 201);
+		case `api.github.com${url.pathname.match(/^\/repos\/[^/]+\/[^/]+\/releases\/tags\/[^/]+$/)?.[0]}`: {
+			const file = process.env.MOCK_RELEASES;
+			const all = file && existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {};
+			const [, , owner, repo, , , tag] = url.pathname.split("/");
+			const release = (all[`${owner}/${repo}`] ?? []).find((r) => r.tag_name === decodeURIComponent(tag));
+			return release ? json(release) : json({ message: "Not Found" }, 404);
+		}
 		default:
 			throw new Error(`the mock has no answer for ${url}`);
 	}
