@@ -24,9 +24,11 @@ on:
 permissions:
   contents: read
 
-# One run per release at a time, so a second start waits instead of posting alongside the first.
+# One sharing run at a time, with share.yml too, so a second start waits instead of posting
+# alongside the first, and two runs never sign in to X with the same refresh token. GitHub keeps
+# only the newest waiting run: one started while two others run or wait replaces the waiting one.
 concurrency:
-  group: share-release-${{ inputs.repo }}-${{ inputs.tag }}
+  group: share
   cancel-in-progress: false
 
 jobs:
@@ -44,10 +46,10 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }} # to read the release
           BLUESKY_HANDLE: ${{ vars.BLUESKY_HANDLE }}
           BLUESKY_APP_PASSWORD: ${{ secrets.BLUESKY_APP_PASSWORD }}
-          X_API_KEY: ${{ secrets.X_API_KEY }}
-          X_API_SECRET: ${{ secrets.X_API_SECRET }}
-          X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
-          X_ACCESS_TOKEN_SECRET: ${{ secrets.X_ACCESS_TOKEN_SECRET }}
+          X_CLIENT_ID: ${{ secrets.X_CLIENT_ID }}
+          X_CLIENT_SECRET: ${{ secrets.X_CLIENT_SECRET }}
+          X_REFRESH_TOKEN: ${{ secrets.X_REFRESH_TOKEN }}
+          X_SECRETS_TOKEN: ${{ secrets.X_SECRETS_TOKEN }} # to save X's new refresh token
         run: |
           args=(--repo "$REPO" --tag "$TAG")
           if [ -n "$PLATFORMS" ]; then args+=(--platforms "$PLATFORMS"); fi

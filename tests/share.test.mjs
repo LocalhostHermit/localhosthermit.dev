@@ -7,6 +7,7 @@ import { mkdtempSync, writeFileSync, readFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
+import { xEnv } from "./fake-x.mjs";
 
 const root = new URL("..", import.meta.url).pathname;
 
@@ -17,6 +18,7 @@ function setup() {
 	write("shared.json", {});
 	return {
 		x: false, // set to true to give the run X's secrets
+		ghFails: false, // set to true to make saving X's new refresh token fail
 		// Queues these posts: { slug, title?, bluesky?, x? }.
 		queue(posts) {
 			write("unshared.json", Object.fromEntries(posts.map((p) => [`/posts/${p.slug}/`, {
@@ -35,11 +37,13 @@ function setup() {
 				encoding: "utf8",
 				env: {
 					...process.env, MOCK_MODE: mode, MOCK_LOG: file("posted.log"), BLUESKY_HANDLE: "localhosthermit.bsky.social", BLUESKY_APP_PASSWORD: "test",
-					...(this.x && { X_API_KEY: "k", X_API_SECRET: "s", X_ACCESS_TOKEN: "t", X_ACCESS_TOKEN_SECRET: "ts" }),
+					...(this.x && xEnv(dir, { ghFails: this.ghFails })),
 				},
 			});
 			return { code: r.status, out: r.stdout + r.stderr };
 		},
+		signIns: () => (existsSync(file("x-signins.log")) ? readFileSync(file("x-signins.log"), "utf8").trim().split("\n").length : 0),
+		refreshToken: () => readFileSync(file("x-refresh-token"), "utf8"),
 		posted: () => (existsSync(file("posted.log")) ? readFileSync(file("posted.log"), "utf8").trim().split("\n").filter(Boolean).map((l) => JSON.parse(l)) : []),
 		unshared: () => JSON.parse(readFileSync(file("unshared.json"), "utf8")),
 		shared: () => JSON.parse(readFileSync(file("shared.json"), "utf8")),
@@ -121,4 +125,29 @@ test("X is used only once its secrets are set; until then a post moves on withou
 	const onX = t.posted().filter((p) => p.host === "api.x.com");
 	assert.deepEqual(onX.map((p) => p.body.text), ["B on X\n\nhttps://localhosthermit.dev/posts/b/"]);
 	assert.equal(t.shared()["/posts/b/"].shared.x.status, "posted");
+});
+
+test("X signs in once per run, and saves the new refresh token for the next run", () => {
+	const t = setup();
+	t.x = true;
+	t.queue([{ slug: "a", x: "A" }, { slug: "b", x: "B" }]);
+	assert.equal(t.run().code, 0);
+	assert.equal(t.signIns(), 1); // one access token for both posts
+	assert.equal(t.refreshToken(), "r0+"); // X's new refresh token, saved with gh
+	t.queue([{ slug: "c", x: "C" }]);
+	assert.equal(t.run().code, 0); // signs in with the saved token
+	assert.equal(t.refreshToken(), "r0++");
+	assert.deepEqual(t.posted().map((p) => p.body.text.split("\n")[0]), ["A", "B", "C"]);
+});
+
+test("if the new refresh token can't be saved, X isn't posted to and the run says how to fix it", () => {
+	const t = setup();
+	t.x = true;
+	t.ghFails = true;
+	t.queue([{ slug: "a", bluesky: "A", x: "A on X" }]);
+	const r = t.run();
+	assert.equal(r.code, 1);
+	assert.match(r.out, /saving the new refresh token: HTTP 403.*node scripts\/x-login\.mjs/);
+	assert.deepEqual(t.posted().map((p) => p.host), ["bsky.social"]);
+	assert.equal(t.unshared()["/posts/a/"].shared.x.status, "failed");
 });

@@ -135,15 +135,35 @@ To revoke it later, delete the app password in the same Bluesky settings page.
 X charges per post: $0.20 for a post with a link (https://docs.x.com/x-api/getting-started/pricing,
 December 2026). Until its four secrets are set, X is skipped.
 
+Sharing signs in with OAuth 2.0: apps created since December 1, 2026 can't post with OAuth 1.0a.
+An access token lasts about 2 hours, so each run trades a refresh token for a new one. X then
+replaces the refresh token, and the run saves the new one to the `X_REFRESH_TOKEN` secret before
+posting. That's why the workflows need a GitHub token that can write the repo's secrets.
+
 1. Sign in to https://console.x.com as LocalhostHermit and create an app.
-2. In the app's **User authentication settings**, set the app permissions to **Read and write**
-   (type: Web App, Automated App or Bot; any callback URL, e.g. https://localhosthermit.dev/, and
-   the website https://localhosthermit.dev/).
-3. Under **Keys and tokens**, copy the **API Key and Secret** (consumer keys), then generate the
-   **Access Token and Secret**. Generate them after step 2, or they'll be read-only.
-4. Add credit under billing, and set a spending limit.
-5. Add four repository secrets as for Bluesky: `X_API_KEY`, `X_API_SECRET`, `X_ACCESS_TOKEN`,
-   `X_ACCESS_TOKEN_SECRET`.
+2. In the app's **User authentication settings**: app permissions **Read and write**; type **Web
+   App, Automated App or Bot** (a confidential client, with a Client Secret); callback URL
+   `http://127.0.0.1:8721/callback`; website https://localhosthermit.dev/.
+3. Add credit under billing, and set a spending limit.
+4. Under **Keys and tokens → OAuth 2.0 keys**, copy the **Client ID** and **Client Secret**. Not
+   the OAuth 1.0a keys or either access token shown there: sharing doesn't use them.
+5. In a terminal, add them as repository secrets (`gh` asks for each value and hides it):
+   ```bash
+   gh secret set X_CLIENT_ID -R LocalhostHermit/localhosthermit.dev
+   gh secret set X_CLIENT_SECRET -R LocalhostHermit/localhosthermit.dev
+   ```
+6. Create a fine-grained GitHub token at https://github.com/settings/personal-access-tokens/new:
+   name `save X refresh token`, a year's expiry at most, repository access only
+   `LocalhostHermit/localhosthermit.dev`, and under Repository permissions **Secrets: Read and
+   write**, nothing else. Add it as the secret `X_SECRETS_TOKEN`.
+7. Run `node scripts/x-login.mjs` in a terminal. It asks for the Client ID and Secret, gives you a
+   link to authorize the app as @LocalhostHermit, then asks for the address the browser lands on
+   (an error page at `http://127.0.0.1:8721/callback?…`; copy it from the address bar). It checks
+   the account and saves the refresh token as `X_REFRESH_TOKEN`.
+
+If a run reports that the new refresh token couldn't be saved, or X says the refresh token is
+invalid, `X_REFRESH_TOKEN` no longer works: run step 7 again. The same goes when `X_SECRETS_TOKEN`
+expires: renew it, then run step 7.
 
 ## Dry run
 

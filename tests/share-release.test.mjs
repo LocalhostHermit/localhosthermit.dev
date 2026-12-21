@@ -7,6 +7,7 @@ import { mkdtempSync, writeFileSync, readFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
+import { xEnv } from "./fake-x.mjs";
 
 const root = new URL("..", import.meta.url).pathname;
 const share = (lines) => `## New\n- things\n\n<!-- share\n${lines}\n-->\n`;
@@ -25,7 +26,7 @@ function setup(releases) {
 				env: {
 					...process.env, MOCK_MODE: mode, MOCK_LOG: log, MOCK_RELEASES: join(dir, "releases.json"),
 					BLUESKY_HANDLE: "localhosthermit.bsky.social", BLUESKY_APP_PASSWORD: "test",
-					...(x && { X_API_KEY: "k", X_API_SECRET: "s", X_ACCESS_TOKEN: "t", X_ACCESS_TOKEN_SECRET: "ts" }),
+					...(x && xEnv(dir)),
 				},
 			});
 			return { code: r.status, out: r.stdout + r.stderr };

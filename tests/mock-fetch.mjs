@@ -4,8 +4,12 @@
 //              The mode only affects the request that creates a post.
 //   MOCK_LOG   a file; each created post is appended to it as one JSON line
 //   MOCK_RELEASES  a JSON file: { "<owner>/<repo>": [GitHub release objects] }, for GitHub's releases API
+//   MOCK_X_REFRESH  a file holding X's one valid refresh token (see fake-x.mjs)
+//   MOCK_X_SIGNINS  a file; each X sign-in is appended to it as one line
 import { appendFileSync } from "node:fs";
 import { readFileSync, existsSync } from "node:fs";
+
+let xAccessToken = 0; // the last access token the fake X gave out
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
 
@@ -27,8 +31,17 @@ globalThis.fetch = async (input, init = {}) => {
 			return json({ blob: { $type: "blob", ref: { $link: "bafy" }, mimeType: "image/png", size: 4 } });
 		case "bsky.social/xrpc/com.atproto.repo.createRecord":
 			return create(JSON.parse(init.body)) ?? json({ uri: `at://did:plc:test/app.bsky.feed.post/${Date.now()}`, cid: "c" });
+		case "api.x.com/2/oauth2/token": {
+			const form = new URLSearchParams(init.body);
+			const valid = readFileSync(process.env.MOCK_X_REFRESH, "utf8");
+			if (init.headers?.authorization !== `Basic ${Buffer.from("cid:csecret").toString("base64")}`) return json({ error: "unauthorized_client" }, 401);
+			if (form.get("grant_type") !== "refresh_token" || form.get("refresh_token") !== valid) return json({ error: "invalid_request" }, 400);
+			appendFileSync(process.env.MOCK_X_SIGNINS, "sign-in\n");
+			xAccessToken++;
+			return json({ token_type: "bearer", expires_in: 7200, access_token: `at-${xAccessToken}`, refresh_token: `${valid}+`, scope: "tweet.write" });
+		}
 		case "api.x.com/2/tweets":
-			if (!init.headers?.authorization?.startsWith("OAuth ")) return json({ title: "Unauthorized" }, 401);
+			if (!xAccessToken || init.headers?.authorization !== `Bearer at-${xAccessToken}`) return json({ title: "Unauthorized" }, 401);
 			return create(JSON.parse(init.body)) ?? json({ data: { id: String(Date.now()), text: "" } }, 201);
 		case `api.github.com${url.pathname.match(/^\/repos\/[^/]+\/[^/]+\/releases\/tags\/[^/]+$/)?.[0]}`: {
 			const file = process.env.MOCK_RELEASES;
