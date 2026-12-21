@@ -53,7 +53,8 @@ expect_pass  "no social text"      'category: almost-arc'
 # The sample posts: each feed lists the right ones, and the draft is left out.
 samples="$work/samples"
 (cd "$repo" && hugo -e samples --destination "$samples" >/dev/null 2>&1)
-count() { grep -c "<item>" "$samples/$1" || true; }
+# Only the sample posts are counted: the samples build also has the site's real posts.
+count() { grep -c "<link>[^<]*/posts/sample-" "$samples/$1" || true; }
 check_count() { # <feed> <expected items>
 	local n; n="$(count "$1")"
 	if [ "$n" = "$2" ]; then echo "ok    $1: item count $n"; else echo "FAIL  $1: item count $n, expected $2"; failures=$((failures + 1)); fi
