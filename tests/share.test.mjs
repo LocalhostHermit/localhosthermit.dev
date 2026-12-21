@@ -108,3 +108,17 @@ test("a dry run posts nothing and changes nothing", () => {
 	assert.equal(t.posted().length, 0);
 	assert.equal(t.raw(), before);
 });
+
+test("X is used only once its secrets are set; until then a post moves on without it", () => {
+	const t = setup();
+	t.queue([{ slug: "a", bluesky: "A", x: "A on X" }]);
+	assert.match(t.run().out, /X: not set up/);
+	assert.deepEqual(t.posted().map((p) => p.host), ["bsky.social"]);
+	assert.equal(t.shared()["/posts/a/"].shared.x, undefined); // never posted on X
+	t.x = true;
+	t.queue([{ slug: "b", x: "B on X" }]);
+	assert.equal(t.run().code, 0);
+	const onX = t.posted().filter((p) => p.host === "api.x.com");
+	assert.deepEqual(onX.map((p) => p.body.text), ["B on X\n\nhttps://localhosthermit.dev/posts/b/"]);
+	assert.equal(t.shared()["/posts/b/"].shared.x.status, "posted");
+});

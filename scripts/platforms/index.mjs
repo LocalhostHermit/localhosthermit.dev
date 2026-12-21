@@ -12,7 +12,9 @@
 // To add a platform, write its module, add it here, and add its limit to
 // layouts/partials/check-posts.html so the build checks the text's length too.
 import bluesky from "./bluesky.mjs";
+import x from "./x.mjs";
 
 export default [
 	bluesky,
+	x,
 ];

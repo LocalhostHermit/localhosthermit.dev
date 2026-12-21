@@ -25,6 +25,9 @@ globalThis.fetch = async (input, init = {}) => {
 			return json({ blob: { $type: "blob", ref: { $link: "bafy" }, mimeType: "image/png", size: 4 } });
 		case "bsky.social/xrpc/com.atproto.repo.createRecord":
 			return create(JSON.parse(init.body)) ?? json({ uri: `at://did:plc:test/app.bsky.feed.post/${Date.now()}`, cid: "c" });
+		case "api.x.com/2/tweets":
+			if (!init.headers?.authorization?.startsWith("OAuth ")) return json({ title: "Unauthorized" }, 401);
+			return create(JSON.parse(init.body)) ?? json({ data: { id: String(Date.now()), text: "" } }, 201);
 		default:
 			throw new Error(`the mock has no answer for ${url}`);
 	}
