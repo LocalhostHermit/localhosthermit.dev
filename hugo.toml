@@ -16,6 +16,19 @@ disableKinds = ["taxonomy", "term"]
 [outputs]
   section = ["html"]
 
+# Each post also gets posts/<name>/share.json (layouts/posts/single.share.json), which
+# scripts/queue-posts.mjs reads. The deploy deletes them before publishing.
+[outputFormats.share]
+  mediaType = "application/json"
+  baseName = "share"
+  isPlainText = true
+  notAlternative = true
+[[cascade]]
+  outputs = ["html", "share"]
+  [cascade.target]
+    path = "/posts/**"
+    kind = "page"
+
 # GitHub responses for the home page's recent activity are cached for an hour,
 # so the preview server doesn't call GitHub on every rebuild.
 [caches.getresource]

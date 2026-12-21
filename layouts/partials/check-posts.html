@@ -20,6 +20,14 @@
 {{- range where site.RegularPages "Section" "posts" }}
 	{{- $file := "" }}
 	{{- with .File }}{{ $file = .Path }}{{ end }}
+	{{- /* scripts/queue-posts.mjs finds a post's queue entry by its file name: posts/<name>.md (or
+	  posts/<name>/index.md) must be at /posts/<name>/, so no slug: or url: on posts. */}}
+	{{- $address := .RelPermalink }}
+	{{- with .File }}
+		{{- if ne $address (printf "/posts/%s/" .ContentBaseName) }}
+			{{- errorf "%s: a post's address must be /posts/%s/. Remove its slug: or url:" $file .ContentBaseName }}
+		{{- end }}
+	{{- end }}
 	{{- $category := .Params.category }}
 	{{- $known := slice "blog" | append site.Params.projects }}
 	{{- if not $category }}

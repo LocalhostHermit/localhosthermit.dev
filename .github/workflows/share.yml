@@ -1,0 +1,98 @@
+# Shares the posts queued in data/unshared.json on each platform in scripts/platforms/, after every
+# deploy of the site, using scripts/share.mjs. Then it commits data/unshared.json and
+# data/shared.json on top of main and deploys again. Setup, the dry run, and fixing a stuck post:
+# docs/sharing.md.
+name: Share posts
+
+on:
+  workflow_run:
+    workflows: [Website]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run: print what would be posted, post nothing"
+        type: boolean
+        default: true
+      samples:
+        description: "Queue the sample posts in tests/sample-posts instead (dry run only)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write # to commit the queue files to main
+  actions: write # to deploy the site again after that commit
+
+# One run at a time, and a waiting run is never cancelled, so two runs never share the same post.
+concurrency:
+  group: share
+  cancel-in-progress: false
+
+jobs:
+  share:
+    # After a deploy: only when the deploy of main succeeded.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
+    runs-on: ubuntu-latest
+    env:
+      DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+      SAMPLES: ${{ inputs.samples == true }}
+    steps:
+      - name: Check the inputs
+        if: github.event_name == 'workflow_dispatch' && inputs.samples && !inputs.dry_run
+        run: |
+          echo "The sample posts can only be used in a dry run." >&2
+          exit 1
+
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          submodules: ${{ inputs.samples == true }} # the Archie theme, to build the sample posts
+
+      - if: inputs.samples == true
+        uses: ./.github/actions/install-hugo
+
+      - name: Queue the sample posts
+        if: inputs.samples == true
+        run: |
+          mkdir -p "$RUNNER_TEMP/sample-data"
+          echo '{}' > "$RUNNER_TEMP/sample-data/shared.json"
+          files=()
+          for post in tests/sample-posts/*.md; do files+=(--files "$post"); done
+          node scripts/queue-posts.mjs --environment samples --data "$RUNNER_TEMP/sample-data" "${files[@]}"
+
+      - name: Share
+        env:
+          BLUESKY_HANDLE: ${{ vars.BLUESKY_HANDLE }}
+          BLUESKY_APP_PASSWORD: ${{ secrets.BLUESKY_APP_PASSWORD }}
+        run: |
+          args=()
+          if [ "$SAMPLES" = true ]; then args+=(--data "$RUNNER_TEMP/sample-data"); fi
+          if [ "$DRY_RUN" = true ]; then args+=(--dry-run); fi
+          node scripts/share.mjs "${args[@]}"
+
+      # Runs even when Share failed part way, so what was posted is never lost.
+      - name: Commit the queue files
+        id: commit
+        if: always() && env.DRY_RUN != 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/unshared.json data/shared.json
+          if git diff --cached --quiet; then echo "Nothing changed."; exit 0; fi
+          git commit --quiet --message "Record shared posts"
+          # main may have moved since the checkout: put this commit on top of it.
+          for attempt in 1 2 3; do
+            git pull --quiet --rebase origin main && git push --quiet origin HEAD:main && break
+            if [ "$attempt" = 3 ]; then echo "Couldn't push the queue files to main." >&2; exit 1; fi
+          done
+          echo "committed=true" >> "$GITHUB_OUTPUT"
+
+      # A push made with the workflow's own token doesn't start other workflows, so deploy here.
+      # The site then shows where each post was shared; the run after that deploy has nothing new.
+      - name: Update the site
+        if: always() && steps.commit.outputs.committed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref main

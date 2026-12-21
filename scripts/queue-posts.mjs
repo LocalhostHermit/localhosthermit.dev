@@ -1,90 +1,63 @@
 // Queues new posts for sharing. Run it before pushing a post that has share text:
-//   node scripts/queue-posts.mjs          adds new posts to data/unshared.json
-//   node scripts/queue-posts.mjs --check  changes nothing; fails if data/unshared.json is out of date
-// The Website workflow runs --check before deploying, so a post can't go live unqueued.
+//   node scripts/queue-posts.mjs          queues the posts you changed (against origin/main)
+//   node scripts/queue-posts.mjs --check  changes nothing; fails if their entries are out of date
+// The Website workflow runs --check on each push's posts, so a post can't go live unqueued.
 //
-// It builds the site with Hugo (drafts are left out, as on the live site), reads the full feed
-// (layouts/partials/feed.html) and Hugo's list of published files, and gives each post with
-// share text an entry in data/unshared.json, unless data/shared.json already has it:
-//   "/posts/<slug>/": { title, date, category, file, link, image, summary, social: { <platform>: text } }
-// A queued post that was edited gets its entry updated. One that was deleted or made a draft again is
-// dropped, unless it was already posted somewhere. data/shared.json is never changed here.
-import { readFileSync, writeFileSync, mkdtempSync, rmSync } from "node:fs";
+// It only reads the posts that changed: the .md files under content/posts/ (and the samples'
+// tests/sample-posts/) that differ from --since, including uncommitted ones, or those given with
+// --files. Hugo writes each post's entry to posts/<name>/share.json (layouts/posts/single.share.json);
+// the script reads it from a fresh build (drafts and future posts are left out, as on the live
+// site), or from --built. Each changed post with share text gets its entry in data/unshared.json,
+// keyed by its path, unless data/shared.json already has it:
+//   "/posts/<name>/": { title, date, category, file, link, image, summary, social: { <platform>: text } }
+// A queued post that was edited gets its entry updated. One that was deleted, made a draft or lost
+// its share text is dropped, unless it was already posted somewhere. data/shared.json is never changed.
+import { readFileSync, writeFileSync, mkdtempSync, rmSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { execFileSync } from "node:child_process";
 import { parseArgs } from "node:util";
 
 const { values: opts } = parseArgs({
 	options: {
 		check: { type: "boolean", default: false },
+		since: { type: "string", default: "origin/main" }, // the deploy passes the commit before the push
+		files: { type: "string", multiple: true }, // instead of --since: these post files
+		built: { type: "string" }, // a site already built with Hugo (the deploy's public/), instead of building
 		data: { type: "string", default: "data" },
 		environment: { type: "string", default: "production" }, // "samples" in the tests
 	},
 });
 const site = new URL("..", import.meta.url).pathname;
 const dataDir = resolve(site, opts.data);
+const postDirs = ["content/posts", "tests/sample-posts"];
 
-// ---- What Hugo built -----------------------------------------------------------------------
-
-function decodeXml(s) {
-	return s
-		.replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
-		.replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(parseInt(d, 10)))
-		.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'")
-		.replace(/&amp;/g, "&");
+// The post files to look at, relative to the site: posts/<name>.md or posts/<name>/index.md.
+function changedFiles() {
+	const git = (...args) => execFileSync("git", args, { cwd: site, encoding: "utf8" }).split("\n").filter(Boolean);
+	const files = opts.files ?? [
+		...git("diff", "--name-only", "--no-renames", opts.since, "--", ...postDirs),
+		...git("ls-files", "--others", "--exclude-standard", "--", ...postDirs),
+	];
+	return [...new Set(files)].filter((f) => f.endsWith(".md") && postDirs.some((d) => f.startsWith(d + "/")) && basename(f) !== "_index.md");
 }
 
-// The site's own feed. Its format is fixed by layouts/partials/feed.html, so a small parser is
-// enough; it doesn't try to read RSS in general.
-function parseFeed(xml) {
-	const items = [];
-	for (const [, body] of xml.matchAll(/<item>([\s\S]*?)<\/item>/g)) {
-		const tag = (name) => {
-			const m = body.match(new RegExp(`<${name}>([\\s\\S]*?)</${name}>`));
-			return m ? decodeXml(m[1]) : "";
-		};
-		const social = {};
-		for (const [, platform, text] of body.matchAll(/<lh:social platform="([^"]+)">([\s\S]*?)<\/lh:social>/g)) {
-			social[platform] = decodeXml(text);
-		}
-		items.push({ link: tag("link"), title: tag("title"), date: new Date(tag("pubDate")), category: tag("category"), image: tag("lh:image"), summary: tag("lh:summary"), social });
-	}
-	return items;
-}
+// "/posts/<name>/" for a post file, as layouts/partials/check-posts.html requires.
+const keyOf = (file) => `/posts/${basename(file) === "index.md" ? basename(dirname(file)) : basename(file, ".md")}/`;
 
-// `hugo list published` prints CSV: path,slug,title,date,…,permalink,… with quotes where needed.
-function parseCsv(text) {
-	const rows = [];
-	let row = [], field = "", quoted = false;
-	for (let i = 0; i < text.length; i++) {
-		const c = text[i];
-		if (quoted) {
-			if (c === '"' && text[i + 1] === '"') { field += '"'; i++; }
-			else if (c === '"') quoted = false;
-			else field += c;
-		} else if (c === '"') quoted = true;
-		else if (c === ",") { row.push(field); field = ""; }
-		else if (c === "\n") { row.push(field); rows.push(row); row = []; field = ""; }
-		else if (c !== "\r") field += c;
-	}
-	if (field || row.length) { row.push(field); rows.push(row); }
-	const [head, ...body] = rows;
-	return body.map((r) => Object.fromEntries(head.map((h, i) => [h, r[i]])));
+const files = changedFiles();
+let built = opts.built && resolve(opts.built);
+let temp;
+if (files.length && !built) {
+	temp = built = mkdtempSync(join(tmpdir(), "queue-posts-"));
+	execFileSync("hugo", ["--environment", opts.environment, "--quiet", "--destination", temp], { cwd: site, stdio: ["ignore", "ignore", "inherit"] });
 }
-
-function posts() {
-	const out = mkdtempSync(join(tmpdir(), "queue-posts-"));
-	try {
-		const hugo = (...args) => execFileSync("hugo", ["--environment", opts.environment, ...args], { cwd: site, encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] });
-		hugo("--quiet", "--destination", out);
-		const files = new Map(parseCsv(hugo("list", "published")).map((r) => [r.permalink, r.path]));
-		return parseFeed(readFileSync(join(out, "rss.xml"), "utf8"))
-			.filter((p) => Object.keys(p.social).length)
-			.map((p) => ({ key: new URL(p.link).pathname, file: files.get(p.link), ...p }));
-	} finally {
-		rmSync(out, { recursive: true, force: true });
-	}
+// A post's entry as Hugo built it, or undefined if it isn't published.
+function entryOf(file) {
+	const path = join(built, keyOf(file), "share.json");
+	if (!existsSync(path)) return undefined;
+	const entry = JSON.parse(readFileSync(path, "utf8"));
+	return entry.file === file ? entry : undefined;
 }
 
 // ---- The queue -----------------------------------------------------------------------------
@@ -100,26 +73,30 @@ const read = (name) => {
 const unshared = read("unshared.json");
 const shared = read("shared.json");
 
-const queued = {};
+const queued = { ...unshared };
 const changes = [];
-for (const p of posts()) {
-	if (shared[p.key]) continue;
-	const entry = { title: p.title, date: p.date.toISOString(), category: p.category, file: p.file, link: p.link, image: p.image, summary: p.summary, social: p.social };
-	const old = unshared[p.key];
-	if (old?.shared) entry.shared = old.shared; // keep what was already posted
-	if (!old) changes.push(`queued: ${p.title} (${p.key})`);
-	else if (JSON.stringify(entry) !== JSON.stringify(old)) changes.push(`updated: ${p.title} (${p.key})`);
-	queued[p.key] = entry;
+for (const file of files) {
+	const key = keyOf(file);
+	if (shared[key]) continue; // already shared: an edit never shares it again
+	const p = entryOf(file);
+	const old = unshared[key];
+	if (p && Object.keys(p.social).length) {
+		const entry = { title: p.title, date: p.date, category: p.category, file: p.file, link: p.link, image: p.image, summary: p.summary, social: p.social };
+		if (old?.shared) entry.shared = old.shared; // keep what was already posted
+		if (!old) changes.push(`queued: ${p.title} (${key})`);
+		else if (JSON.stringify(entry) !== JSON.stringify(old)) changes.push(`updated: ${p.title} (${key})`);
+		queued[key] = entry;
+	} else if (old) {
+		const posted = Object.values(old.shared ?? {}).some((s) => s.status === "posted");
+		if (posted) continue; // it went out somewhere: keep it, so it's finished or fixed by hand
+		changes.push(`dropped: ${old.title} (${key}), no longer published with share text`);
+		delete queued[key];
+	}
 }
-for (const [key, old] of Object.entries(unshared)) {
-	if (queued[key]) continue;
-	const posted = Object.values(old.shared ?? {}).some((s) => s.status === "posted");
-	if (posted) queued[key] = old; // it went out somewhere: keep it, so it's finished or fixed by hand
-	else changes.push(`dropped: ${old.title} (${key}), no longer published with share text`);
-}
+if (temp) rmSync(temp, { recursive: true, force: true });
 
 if (!changes.length) {
-	console.log("data/unshared.json is up to date.");
+	console.log(`data/unshared.json is up to date (${files.length} changed post file${files.length === 1 ? "" : "s"} checked).`);
 } else if (opts.check) {
 	console.error(`data/unshared.json is out of date. Run node scripts/queue-posts.mjs and commit it:\n  ${changes.join("\n  ")}`);
 	process.exit(1);

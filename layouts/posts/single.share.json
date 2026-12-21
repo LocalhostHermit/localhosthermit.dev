@@ -1,0 +1,17 @@
+{{- /*
+  posts/<name>/share.json: what scripts/queue-posts.mjs queues for this post (the share text and
+  its link card). Hugo writes one per post, so the script reads only the posts it was given. The
+  deploy checks them and deletes them before publishing (.github/workflows/pages.yml).
+*/ -}}
+{{- $file := "" }}
+{{- with .File }}{{ $file = strings.TrimPrefix (printf "%s/" hugo.WorkingDir) .Filename }}{{ end }}
+{{- dict
+	"title" .Title
+	"date" (.PublishDate.UTC.Format "2006-01-02T15:04:05.000Z")
+	"category" .Params.category
+	"file" $file
+	"link" .Permalink
+	"image" (index (partial "_funcs/get-page-images" .) 0).Permalink
+	"summary" ((or .Description (.Summary | plainify | htmlUnescape)) | strings.TrimSpace)
+	"social" (.Params.social | default dict)
+| jsonify (dict "indent" "\t") }}
