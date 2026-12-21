@@ -1,0 +1,19 @@
+# The "samples" environment: the site plus the sample posts in tests/sample-posts/, for checking
+# the feeds and the sharing dry run. Build it with: hugo -e samples
+# The live site never uses it, so the sample posts never reach localhosthermit.dev.
+[[module.mounts]]
+  source = "content"
+  target = "content"
+[[module.mounts]]
+  source = "tests/sample-posts"
+  target = "content/posts"
+# This list replaces hugo.toml's mounts, so it repeats the site's CSS, JS and assets.
+[[module.mounts]]
+  source = "assets"
+  target = "assets"
+[[module.mounts]]
+  source = "css"
+  target = "assets/css"
+[[module.mounts]]
+  source = "js"
+  target = "assets/js"
