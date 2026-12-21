@@ -81,5 +81,15 @@ if [ -f "$samples/images/${post_image##*/}" ] && grep -q "<lh:image>$post_image<
 	echo "ok    the post's image is built, and the feed's card uses it"
 else echo "FAIL  the post's image is missing, or the feed's card uses another"; failures=$((failures + 1)); fi
 
+# "Shared on" links, from the sample files in tests/sample-data/.
+shared() { { grep -A2 '<div class="meta shared-on">' "$samples/posts/$1/index.html" || true; } | { grep -o 'title="On [^"]*"' || true; } | sed 's/title="On //; s/"//' | tr '\n' ' ' | sed 's/ $//'; }
+check_shared() { # <post> <expected platforms, space separated>
+	local got; got="$(shared "$1")"
+	if [ "$got" = "$2" ]; then echo "ok    $1: shared on '${got}'"; else echo "FAIL  $1: shared on '${got}', expected '$2'"; failures=$((failures + 1)); fi
+}
+check_shared sample-crdesk-release "Bluesky X"
+check_shared sample-blog-bluesky-only "Bluesky"
+check_shared sample-almost-arc-not-shared ""
+
 if [ "$failures" -gt 0 ]; then echo "$failures check(s) failed"; exit 1; fi
 echo "all checks passed"

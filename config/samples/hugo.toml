@@ -17,3 +17,8 @@
 [[module.mounts]]
   source = "js"
   target = "assets/js"
+# Sample sharing files in place of data/, so the sample posts show their "Shared on" links
+# (partials/shared-on.html).
+[[module.mounts]]
+  source = "tests/sample-data"
+  target = "data"

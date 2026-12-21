@@ -94,3 +94,7 @@ html[data-theme="dark"] .to-top:not(:hover):not(:focus) { color: var(--color-tex
 .category-filter[hidden], .post-list li[hidden] { display: none; }
 .category-filter a[aria-current] { font-weight: bold; border-block-end-color: transparent; border-bottom-color: transparent; }
 .category-filter a:focus:not(:focus-visible) { outline: none; background-color: transparent; color: inherit; } /* keep the focus box for keyboard use only */
+
+/* "Shared on" under a post's date (partials/shared-on.html): platform icons as links, no underline. */
+.shared-on a { border: none; margin-left: 0.35rem; }
+.shared-on .si { font-size: 0.95em; }

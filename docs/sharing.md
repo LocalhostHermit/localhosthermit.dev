@@ -60,6 +60,9 @@ post's path, with the same entry:
   out, so it isn't retried. Every run fails and names it until you fix it by hand (below).
 - **A platform that isn't set up is skipped,** and the post moves on without it. Setting it up
   later doesn't post older posts there.
+- **Post pages link to their shares.** Under a post's date, "Shared on" shows an icon for each
+  platform it was posted on, linking to it there, read from the two files. The workflow's commit
+  is followed by a deploy, so the icons appear a few minutes after the post goes out.
 
 ## Releases
 
@@ -183,3 +186,5 @@ Commit and push. Once every platform is `posted`, the next run moves it to `data
 3. Add its limit to `layouts/partials/check-posts.html`, so the build checks the text length.
 4. Pass its secrets to the **Share** step in `.github/workflows/share.yml`.
 5. Add a fake API for it in `tests/mock-fetch.mjs` and a test in `tests/share.test.mjs`.
+6. Add its name and icon (a [Simple Icons](https://simpleicons.org) slug) to
+   `layouts/partials/shared-on.html`, for the "Shared on" line.

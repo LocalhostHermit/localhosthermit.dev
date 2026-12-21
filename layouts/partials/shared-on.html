@@ -1,0 +1,25 @@
+{{- /*
+  "Shared on" under a post's date: one icon per platform the post was shared on, linking to the
+  post there. It reads data/shared.json and data/unshared.json (filled by scripts/share.mjs; see
+  docs/sharing.md), keyed by the post's path. Shows nothing until the post is posted somewhere.
+*/ -}}
+{{- $platforms := dict
+	"bluesky" (dict "name" "Bluesky" "icon" "bluesky")
+	"x" (dict "name" "X" "icon" "x")
+}}
+{{- $entry := or (index (hugo.Data.shared | default dict) .RelPermalink) (index (hugo.Data.unshared | default dict) .RelPermalink) }}
+{{- $links := slice }}
+{{- with $entry }}
+	{{- range $id, $platform := $platforms }}
+		{{- with index ($entry.shared | default dict) $id }}
+			{{- if and (eq .status "posted") .url }}
+				{{- $links = $links | append (merge $platform (dict "url" .url)) }}
+			{{- end }}
+		{{- end }}
+	{{- end }}
+{{- end }}
+{{- with $links }}
+<div class="meta shared-on">Shared on
+	{{- range . }} <a href="{{ .url }}" title="On {{ .name }}"><i class="si si-{{ .icon }}" aria-hidden="true"></i><span class="sr-only">{{ .name }}</span></a>{{ end }}
+</div>
+{{- end }}
