@@ -61,6 +61,59 @@ post's path, with the same entry:
 - **A platform that isn't set up is skipped,** and the post moves on without it. Setting it up
   later doesn't post older posts there.
 
+## Releases
+
+The projects' GitHub releases are shared too, straight from the release notes. Nothing goes through
+crdesk, and nothing is queued: publishing the release is the approval.
+
+A release is shared only if its notes end with a share block. GitHub doesn't show it on the
+release page:
+
+```markdown
+<!-- share
+bluesky: crdesk 0.5 can stack CRs as consecutive commits on one branch. When an earlier CR changes, the later ones restack and keep their approvals.
+x: crdesk 0.5 stacks CRs as consecutive commits on one branch.
+-->
+```
+
+- Each `platform:` line starts that platform's text; following lines continue it. Leave a platform
+  out to not share there.
+- The text is posted as written, with a link to the release page. On Bluesky the card shows the
+  release name, the project's description from its page here, and GitHub's preview image.
+- A shared release is only on the platforms, not a post on this site: it isn't on `/posts/`, in the
+  feeds, in a project's Updates, or in `data/`. The home page's Recent activity lists releases,
+  shared or not.
+- Limits are the same as for posts (Bluesky 300, X 255), but nothing checks them before the
+  release is published: a text that's too long fails the run, and nothing is posted on that
+  platform.
+- Pre-releases and drafts are never shared.
+- Only the site's projects can be shared: `hugo.toml` (`params.projects`) and each project page's
+  `repo:` link.
+
+**When:** each project repo has `.github/workflows/share-release.yml`. When a full release is
+published (or a pre-release is promoted), it waits for that release's own workflows (building and
+attaching files, the Homebrew formula) to finish. If they all succeeded, it starts **Share release**
+here (`.github/workflows/share-release.yml`) with that release's tag. If any failed, nothing is
+shared: fix the release, then re-run the failed jobs and then the project's Share release job.
+
+**Nothing is recorded,** so running Share release twice for one release posts it twice. If one
+platform failed, run **Actions → Share release → Run workflow** here with the repo, the tag, only
+that platform in **platforms**, and dry run off.
+
+**Setup:** one fine-grained GitHub token, shared by the project repos:
+
+1. As LocalhostHermit, open https://github.com/settings/personal-access-tokens/new.
+2. Name `start localhosthermit.dev sharing`; pick an expiration (a year at most), and set a
+   reminder to renew it.
+3. **Repository access:** Only select repositories → `LocalhostHermit/localhosthermit.dev`.
+4. **Permissions → Repository permissions → Actions:** Read and write. Nothing else.
+5. Generate it and copy it.
+6. In each project repo (crdesk, Almost-Arc): **Settings → Secrets and variables → Actions → New
+   repository secret**, name `SITE_SHARE_TOKEN`, value the token.
+
+The token can only start, re-run and cancel workflows in this repo; it can't change code. Without
+it, releases aren't shared; run Share release here by hand instead.
+
 ## Set up Bluesky
 
 1. Sign in to Bluesky as localhosthermit.bsky.social and open **Settings → Privacy and security →

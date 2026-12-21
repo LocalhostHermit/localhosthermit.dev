@@ -1,0 +1,55 @@
+# Shares one release of a project on each platform in scripts/platforms/, using
+# scripts/share-release.mjs. Each project repo's own share-release.yml starts it once that release
+# has been published successfully. It can also be run by hand, as a dry run (the default) or to
+# retry the platforms that failed. See "Releases" in docs/sharing.md.
+name: Share release
+
+on:
+  workflow_dispatch:
+    inputs:
+      repo:
+        description: "The project's repo, e.g. LocalhostHermit/crdesk"
+        required: true
+      tag:
+        description: "The release's tag, e.g. v0.5.0"
+        required: true
+      platforms:
+        description: "Only these platforms, comma-separated (empty: all that are set up)"
+        required: false
+      dry_run:
+        description: "Dry run: print what would be posted, post nothing"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+# One run per release at a time, so a second start waits instead of posting alongside the first.
+concurrency:
+  group: share-release-${{ inputs.repo }}-${{ inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  share:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Share
+        env:
+          REPO: ${{ inputs.repo }}
+          TAG: ${{ inputs.tag }}
+          PLATFORMS: ${{ inputs.platforms }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          GITHUB_TOKEN: ${{ github.token }} # to read the release
+          BLUESKY_HANDLE: ${{ vars.BLUESKY_HANDLE }}
+          BLUESKY_APP_PASSWORD: ${{ secrets.BLUESKY_APP_PASSWORD }}
+          X_API_KEY: ${{ secrets.X_API_KEY }}
+          X_API_SECRET: ${{ secrets.X_API_SECRET }}
+          X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
+          X_ACCESS_TOKEN_SECRET: ${{ secrets.X_ACCESS_TOKEN_SECRET }}
+        run: |
+          args=(--repo "$REPO" --tag "$TAG")
+          if [ -n "$PLATFORMS" ]; then args+=(--platforms "$PLATFORMS"); fi
+          if [ "$DRY_RUN" = true ]; then args+=(--dry-run); fi
+          node scripts/share-release.mjs "${args[@]}"
