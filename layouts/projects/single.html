@@ -5,6 +5,7 @@
 		<div class="post-container">
 			<div class="post-content">
 				<div class="title">
+					{{- partial "breadcrumbs.html" (dict "page" . "steps" (slice "home")) }}
 					<h1 class="title">{{ .Title }}</h1>
 					<div class="meta">{{ .Description }}</div>
 				</div>

@@ -1,0 +1,13 @@
+{{- /*
+  The trail above a page's title, from the home page to the page itself, e.g. Home / Posts / <title>.
+  Takes the page, the steps above it in order ("home" links to the home page, "posts" to /posts/),
+  and optionally the name to show for the page (its title otherwise):
+    partial "breadcrumbs.html" (dict "page" . "steps" (slice "home" "posts"))
+    partial "breadcrumbs.html" (dict "page" . "steps" (slice "home") "current" "Page not found")
+  The page's own name is plain text, marked as the current page.
+*/ -}}
+{{- $steps := dict "home" (dict "name" "Home" "url" ("/" | relURL)) "posts" (dict "name" "Posts" "url" ("posts/" | relURL)) }}
+<nav class="meta breadcrumbs" aria-label="Breadcrumbs">
+	{{- range .steps }}{{ with index $steps . }} <a href="{{ .url }}">{{ .name }}</a> /{{ end }}{{ end }}
+	<span aria-current="page">{{ .current | default .page.Title }}</span>
+</nav>

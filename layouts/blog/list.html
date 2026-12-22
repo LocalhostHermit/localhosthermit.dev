@@ -1,6 +1,7 @@
 {{- /* /blog/: the posts with "blog" among their categories, newest first. Its feed is /blog/rss.xml. */ -}}
 {{ define "main" }}
 <main>
+	{{- partial "breadcrumbs.html" (dict "page" . "steps" (slice "home" "posts")) }}
 	<h1 class="page-title">{{ .Title }} {{ partial "rss-link.html" . }}</h1>
 	{{ with partial "posts.html" "blog" }}
 	{{ partial "post-list.html" . }}

@@ -1,6 +1,7 @@
 {{- /* /posts/: every post, newest first, with links that filter the list by category. The RSS icon sits beside the title. */ -}}
 {{ define "main" }}
 <main>
+	{{- partial "breadcrumbs.html" (dict "page" . "steps" (slice "home")) }}
 	<h1 class="page-title">{{ .Title }} {{ partial "rss-link.html" . }}</h1>
 	{{ partial "category-filter.html" . }}
 	{{ with partial "posts.html" "" }}

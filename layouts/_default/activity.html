@@ -8,6 +8,7 @@
 */ -}}
 {{ define "main" }}
 <main>
+	{{- partial "breadcrumbs.html" (dict "page" . "steps" (slice "home")) }}
 	<h1 class="page-title">{{ .Title }}</h1>
 	{{- with partial "activity-items.html" . }}
 	{{- $rows := slice }}

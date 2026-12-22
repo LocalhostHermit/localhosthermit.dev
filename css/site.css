@@ -94,6 +94,11 @@ html[data-theme="dark"] .to-top:not(:hover):not(:focus) { color: var(--color-tex
 .category-filter a[aria-current] { font-weight: bold; border-block-end-color: transparent; border-bottom-color: transparent; }
 .category-filter a:focus:not(:focus-visible) { outline: none; background-color: transparent; color: inherit; } /* keep the focus box for keyboard use only */
 
+/* The trail above a page's title, e.g. Home / Posts / <title> (partials/breadcrumbs.html). One line:
+   a long page name is cut with "…", since the full title is right below. A block, not flex like
+   Archie's other navs, which wrap. The padding keeps the links' underlines inside the clipped box. */
+.breadcrumbs { display: block; margin-bottom: -0.75rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-bottom: 4px; }
+
 /* A post's categories between its title and its date (partials/post-categories.html): #blog
    #crdesk, as links with a 1px underline instead of Archie's 3px, and a gap before the date. */
 .post-categories { margin-bottom: 0.6rem; }
