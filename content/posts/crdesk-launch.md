@@ -4,8 +4,8 @@ date: 2026-12-22T05:31:00Z
 categories: [blog, crdesk]
 description: "A nicotine patch for vibe coders."
 social:
-  bluesky: "Escaping sloptopia: I built a local code review tool for my agents"
-  x: "Escaping sloptopia: I built a local code review tool for my agents"
+  bluesky: "I built a local code review tool for my agents. full post:"
+  x: "I built a local code review tool for my agents. full post:"
 ---
 I started using coding agents heavily around summer 2025. I’d still read every line back when they were just fancy autocomplete. Then as the agents got better, I "gave in to the vibes and forgot the code even exists".
 
