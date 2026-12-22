@@ -1,0 +1,11 @@
+{{- /*
+  A post's categories between its title and its date, as #blog #crdesk: each links to /posts/ filtered to that
+  category (the same link as a project's Updates heading).
+*/ -}}
+{{- with .Params.categories }}
+<div class="meta post-categories">
+	{{- range . }}
+	{{- with partial "category.html" . }} <a href="{{ "posts/" | relURL }}?category={{ .id }}" title="Posts in {{ .name }}">#{{ .id }}</a>{{ end }}
+	{{- end }}
+</div>
+{{- end }}

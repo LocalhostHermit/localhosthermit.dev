@@ -94,6 +94,11 @@ html[data-theme="dark"] .to-top:not(:hover):not(:focus) { color: var(--color-tex
 .category-filter a[aria-current] { font-weight: bold; border-block-end-color: transparent; border-bottom-color: transparent; }
 .category-filter a:focus:not(:focus-visible) { outline: none; background-color: transparent; color: inherit; } /* keep the focus box for keyboard use only */
 
+/* A post's categories between its title and its date (partials/post-categories.html): #blog
+   #crdesk, as links with a 1px underline instead of Archie's 3px, and a gap before the date. */
+.post-categories { margin-bottom: 0.6rem; }
+.post-categories a { margin-right: 0.5rem; border-bottom-width: 1px; border-block-end-width: 1px; }
+
 /* "Shared on" under a post's date (partials/shared-on.html): platform icons as links, no underline. */
 .shared-on a { border: none; margin-left: 0.35rem; }
 .shared-on .si { font-size: 0.95em; }

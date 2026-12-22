@@ -1,4 +1,4 @@
-{{- /* A post: Archie's _default/single.html, plus the "Shared on" line under the date (partials/shared-on.html). */ -}}
+{{- /* A post: Archie's _default/single.html, plus its categories between the title and the date (partials/post-categories.html), and the "Shared on" line under the date (partials/shared-on.html). */ -}}
 {{ define "main" }}
 <main>
   <article>
@@ -7,6 +7,7 @@
       <div class="post-content">
         <div class="title">
           <h1 class="title">{{ .Title }}</h1>
+          {{- partial "post-categories.html" . }}
           <div class="meta">Posted on {{ dateFormat ":date_medium" .Date }}{{ if .Draft }} <span class="draft-label">DRAFT</span> {{ end }}</div>
           {{- partial "shared-on.html" . }}
         </div>
