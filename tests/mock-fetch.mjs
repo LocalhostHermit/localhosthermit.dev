@@ -26,7 +26,7 @@ globalThis.fetch = async (input, init = {}) => {
 		case "localhosthermit.dev/og.png":
 			return new Response(new Uint8Array([137, 80, 78, 71]), { headers: { "content-type": "image/png" } });
 		case "bsky.social/xrpc/com.atproto.server.createSession":
-			return json({ accessJwt: "jwt", did: "did:plc:test", handle: "localhosthermit.bsky.social" });
+			return json({ accessJwt: "jwt", did: "did:plc:test", handle: "localhosthermit.dev" });
 		case "bsky.social/xrpc/com.atproto.repo.uploadBlob":
 			return json({ blob: { $type: "blob", ref: { $link: "bafy" }, mimeType: "image/png", size: 4 } });
 		case "bsky.social/xrpc/com.atproto.repo.createRecord":

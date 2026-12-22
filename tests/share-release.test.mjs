@@ -25,7 +25,7 @@ function setup(releases) {
 				encoding: "utf8",
 				env: {
 					...process.env, MOCK_MODE: mode, MOCK_LOG: log, MOCK_RELEASES: join(dir, "releases.json"),
-					BLUESKY_HANDLE: "localhosthermit.bsky.social", BLUESKY_APP_PASSWORD: "test",
+					BLUESKY_HANDLE: "localhosthermit.dev", BLUESKY_APP_PASSWORD: "test",
 					...(x && xEnv(dir)),
 				},
 			});

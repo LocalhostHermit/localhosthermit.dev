@@ -70,7 +70,7 @@ disableKinds = ["taxonomy", "term"]
 [[params.social]]
   name = "Bluesky"
   icon = "simple:bluesky"
-  url = "https://bsky.app/profile/localhosthermit.bsky.social"
+  url = "https://bsky.app/profile/localhosthermit.dev"
 [[params.social]]
   name = "Hacker News"
   icon = "simple:ycombinator"

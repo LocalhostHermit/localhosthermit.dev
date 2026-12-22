@@ -119,14 +119,16 @@ it, releases aren't shared; run Share release here by hand instead.
 
 ## Set up Bluesky
 
-1. Sign in to Bluesky as localhosthermit.bsky.social and open **Settings → Privacy and security →
+1. Sign in to Bluesky as @localhosthermit.dev and open **Settings → Privacy and security →
    App passwords** (https://bsky.app/settings/app-passwords).
 2. **Add app password**, name it `localhosthermit.dev sharing`, leave "Allow access to your direct
    messages" off, and copy the password. It's shown only once.
 3. In GitHub, open the repo's **Settings → Secrets and variables → Actions**.
    - **Secrets** tab → **New repository secret**: name `BLUESKY_APP_PASSWORD`, value the app password.
    - **Variables** tab → **New repository variable**: name `BLUESKY_HANDLE`, value
-     `localhosthermit.bsky.social`.
+     `localhosthermit.dev`. (The account's handle is the domain, verified by the DNS record
+     `_atproto.localhosthermit.dev`. Before that it was localhosthermit.bsky.social, which no
+     longer finds the account.)
 
 To revoke it later, delete the app password in the same Bluesky settings page.
 

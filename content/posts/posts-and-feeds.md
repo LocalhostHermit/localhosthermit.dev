@@ -17,5 +17,5 @@ Feeds, pick the one you want:
 - one project's updates: [/projects/crdesk/rss.xml](/projects/crdesk/rss.xml),
   [/projects/almost-arc/rss.xml](/projects/almost-arc/rss.xml)
 
-New posts are also shared on [Bluesky](https://bsky.app/profile/localhosthermit.bsky.social)
+New posts are also shared on [Bluesky](https://bsky.app/profile/localhosthermit.dev)
 and [X](https://x.com/LocalhostHermit). This post is the first, and a test of that.

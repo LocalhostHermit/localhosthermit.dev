@@ -1,6 +1,6 @@
 // Bluesky: posts the text with a link card for the post (title, summary and image).
 // Needs the GitHub Actions secret BLUESKY_APP_PASSWORD and the variable BLUESKY_HANDLE
-// (localhosthermit.bsky.social). See docs/sharing.md.
+// (localhosthermit.dev). See docs/sharing.md.
 // API: https://docs.bsky.app/docs/advanced-guides/posts
 import { request, ShareError } from "./http.mjs";
 

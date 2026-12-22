@@ -36,7 +36,7 @@ function setup() {
 			const r = spawnSync(process.execPath, ["--import", join(root, "tests/mock-fetch.mjs"), join(root, "scripts/share.mjs"), "--data", dir, ...args], {
 				encoding: "utf8",
 				env: {
-					...process.env, MOCK_MODE: mode, MOCK_LOG: file("posted.log"), BLUESKY_HANDLE: "localhosthermit.bsky.social", BLUESKY_APP_PASSWORD: "test",
+					...process.env, MOCK_MODE: mode, MOCK_LOG: file("posted.log"), BLUESKY_HANDLE: "localhosthermit.dev", BLUESKY_APP_PASSWORD: "test",
 					...(this.x && xEnv(dir, { ghFails: this.ghFails })),
 				},
 			});

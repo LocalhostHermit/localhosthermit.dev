@@ -2,7 +2,7 @@
 	"/posts/sample-crdesk-release/": {
 		"title": "Sample: crdesk 0.5 stacks CRs on one branch",
 		"shared": {
-			"bluesky": { "status": "posted", "at": "2026-12-01T12:00:05.000Z", "url": "https://bsky.app/profile/localhosthermit.bsky.social/post/sample" },
+			"bluesky": { "status": "posted", "at": "2026-12-01T12:00:05.000Z", "url": "https://bsky.app/profile/localhosthermit.dev/post/sample" },
 			"x": { "status": "posted", "at": "2026-12-01T12:00:06.000Z", "url": "https://x.com/LocalhostHermit/status/1" }
 		}
 	}
