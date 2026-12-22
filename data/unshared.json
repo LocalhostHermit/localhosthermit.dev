@@ -1,18 +1,1 @@
-{
-	"/posts/crdesk-launch/": {
-		"title": "Escaping sloptopia: I built a local code review tool for my agents",
-		"date": "2026-12-22T05:31:00.000Z",
-		"categories": [
-			"blog",
-			"crdesk"
-		],
-		"file": "content/posts/crdesk-launch.md",
-		"link": "https://localhosthermit.dev/posts/crdesk-launch/",
-		"image": "https://localhosthermit.dev/images/og-post_hu_986829e754671715.png",
-		"summary": "A nicotine patch for vibe coders.",
-		"social": {
-			"bluesky": "I built a local code review tool for my agents. full post:",
-			"x": "I built a local code review tool for my agents. full post:"
-		}
-	}
-}
+{}

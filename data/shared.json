@@ -25,5 +25,33 @@
 				"url": "https://x.com/LocalhostHermit/status/2134931848476479745"
 			}
 		}
+	},
+	"/posts/crdesk-launch/": {
+		"title": "Escaping sloptopia: I built a local code review tool for my agents",
+		"date": "2026-12-22T05:31:00.000Z",
+		"categories": [
+			"blog",
+			"crdesk"
+		],
+		"file": "content/posts/crdesk-launch.md",
+		"link": "https://localhosthermit.dev/posts/crdesk-launch/",
+		"image": "https://localhosthermit.dev/images/og-post_hu_986829e754671715.png",
+		"summary": "A nicotine patch for vibe coders.",
+		"social": {
+			"bluesky": "I built a local code review tool for my agents. full post:",
+			"x": "I built a local code review tool for my agents. full post:"
+		},
+		"shared": {
+			"bluesky": {
+				"status": "posted",
+				"at": "2026-12-22T06:00:05.304Z",
+				"url": "https://bsky.app/profile/localhosthermit.dev/post/3n5aersgipa2v"
+			},
+			"x": {
+				"status": "posted",
+				"at": "2026-12-22T06:00:06.684Z",
+				"url": "https://x.com/LocalhostHermit/status/2135254029756187081"
+			}
+		}
 	}
 }
