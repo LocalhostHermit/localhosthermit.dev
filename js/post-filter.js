@@ -1,12 +1,12 @@
 // The category filter on /posts/ (partials/category-filter.html): shows only the posts in the chosen
-// category, without reloading, points the title's RSS icon at that category's feed, and keeps the
+// category (a post can be in several), without reloading, points the title's RSS icon at that category's feed, and keeps the
 // choice in the address (?category=<id>), so a filtered list can be linked to and reloaded.
 // Without this script the filter stays hidden and every post is listed.
 (function () {
     var nav = document.querySelector(".category-filter");
     if (!nav) return;
     var links = nav.querySelectorAll("a[data-category]");
-    var rows = document.querySelectorAll(".post-list li[data-category]");
+    var rows = document.querySelectorAll(".post-list li[data-categories]");
     var empty = document.querySelector(".category-empty");
     var rss = document.querySelector(".page-title .rss-link");
     var allFeed = rss && rss.getAttribute("href");
@@ -19,7 +19,7 @@
         });
         var shown = 0;
         rows.forEach(function (row) {
-            var match = !category || row.dataset.category === category;
+            var match = !category || row.dataset.categories.split(" ").indexOf(category) !== -1;
             row.hidden = !match;
             if (match) shown++;
         });

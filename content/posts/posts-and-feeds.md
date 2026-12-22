@@ -1,7 +1,7 @@
 ---
 title: "Posts and feeds on localhosthermit.dev"
 date: 2026-12-21T08:04:00Z
-category: blog
+categories: [blog]
 description: "Posts on the site, and an RSS feed for each project."
 social:
   bluesky: "localhosthermit.dev has posts now: project updates and general ones, with an RSS feed for each project. This is the first, and a test of sharing them here."

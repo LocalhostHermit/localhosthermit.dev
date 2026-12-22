@@ -1,7 +1,7 @@
-{{- /* A list of posts, one row each: date, then title. Each row has its category, for the filter on /posts/. */ -}}
+{{- /* A list of posts, one row each: date, then title. Each row lists its categories, space separated, for the filter on /posts/. */ -}}
 <ul class="post-list">
 	{{- range . }}
-	<li data-category="{{ .Params.category }}">
+	<li data-categories="{{ delimit .Params.categories " " }}">
 		<time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date | time.Format "Jan 2, 2006" }}</time>
 		<a href="{{ .RelPermalink }}">{{ .Title }}</a>
 	</li>

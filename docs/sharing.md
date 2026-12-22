@@ -34,7 +34,7 @@ post's path, with the same entry:
 "/posts/crdesk-0-5/": {
 	"title": "crdesk 0.5: stacked CRs on one branch",
 	"date": "2026-12-21T10:00:00.000Z",
-	"category": "crdesk",
+	"categories": ["crdesk"],
 	"file": "content/posts/crdesk-0-5.md",
 	"link": "https://localhosthermit.dev/posts/crdesk-0-5/",
 	"image": "https://localhosthermit.dev/images/og-post_hu_….png",

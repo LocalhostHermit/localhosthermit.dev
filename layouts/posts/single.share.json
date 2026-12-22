@@ -8,7 +8,7 @@
 {{- dict
 	"title" .Title
 	"date" (.PublishDate.UTC.Format "2006-01-02T15:04:05.000Z")
-	"category" .Params.category
+	"categories" .Params.categories
 	"file" $file
 	"link" .Permalink
 	"image" (index (partial "_funcs/get-page-images" .) 0).Permalink

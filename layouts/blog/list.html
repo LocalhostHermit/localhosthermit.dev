@@ -1,4 +1,4 @@
-{{- /* /blog/: the posts in the "blog" category, newest first. Its feed is /blog/rss.xml. */ -}}
+{{- /* /blog/: the posts with "blog" among their categories, newest first. Its feed is /blog/rss.xml. */ -}}
 {{ define "main" }}
 <main>
 	<h1 class="page-title">{{ .Title }} {{ partial "rss-link.html" . }}</h1>

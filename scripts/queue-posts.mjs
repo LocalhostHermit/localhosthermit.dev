@@ -9,7 +9,7 @@
 // the script reads it from a fresh build (drafts and future posts are left out, as on the live
 // site), or from --built. Each changed post with share text gets its entry in data/unshared.json,
 // keyed by its path, unless data/shared.json already has it:
-//   "/posts/<name>/": { title, date, category, file, link, image, summary, social: { <platform>: text } }
+//   "/posts/<name>/": { title, date, categories, file, link, image, summary, social: { <platform>: text } }
 // A queued post that was edited gets its entry updated. One that was deleted, made a draft or lost
 // its share text is dropped, unless it was already posted somewhere. data/shared.json is never changed.
 import { readFileSync, writeFileSync, mkdtempSync, rmSync, existsSync } from "node:fs";
@@ -81,7 +81,7 @@ for (const file of files) {
 	const p = entryOf(file);
 	const old = unshared[key];
 	if (p && Object.keys(p.social).length) {
-		const entry = { title: p.title, date: p.date, category: p.category, file: p.file, link: p.link, image: p.image, summary: p.summary, social: p.social };
+		const entry = { title: p.title, date: p.date, categories: p.categories, file: p.file, link: p.link, image: p.image, summary: p.summary, social: p.social };
 		if (old?.shared) entry.shared = old.shared; // keep what was already posted
 		if (!old) changes.push(`queued: ${p.title} (${key})`);
 		else if (JSON.stringify(entry) !== JSON.stringify(old)) changes.push(`updated: ${p.title} (${key})`);

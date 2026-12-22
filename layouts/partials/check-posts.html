@@ -2,7 +2,8 @@
   Stops the build when a post's category or share text is wrong, so problems show up before
   anything is published or shared. Called once, from the home page template.
 
-  Every post needs exactly one category: "blog", or a project id from hugo.toml's params.projects.
+  Every post needs categories: a list of one or more of "blog" and the project ids in hugo.toml's
+  params.projects, each at most once, e.g. categories: [blog, crdesk].
 
   social: is optional. It holds the exact text to share on each platform:
     social:
@@ -28,12 +29,23 @@
 			{{- errorf "%s: a post's address must be /posts/%s/. Remove its slug: or url:" $file .ContentBaseName }}
 		{{- end }}
 	{{- end }}
-	{{- $category := .Params.category }}
+	{{- $categories := .Params.categories }}
 	{{- $known := slice "blog" | append site.Params.projects }}
-	{{- if not $category }}
-		{{- errorf "%s: no category. Add category: with one of: %s" $file (delimit $known ", ") }}
-	{{- else if not (partial "category.html" $category) }}
-		{{- errorf "%s: unknown category %q. Use one of: %s (projects are listed in hugo.toml, params.projects)" $file $category (delimit $known ", ") }}
+	{{- if isset .Params "category" }}
+		{{- errorf "%s: category: is now categories:, a list. Write categories: [%v]" $file .Params.category }}
+	{{- else if not $categories }}
+		{{- errorf "%s: no categories. Add categories: with one or more of: %s, e.g. categories: [blog]" $file (delimit $known ", ") }}
+	{{- else if not (reflect.IsSlice $categories) }}
+		{{- errorf "%s: categories: must be a list, e.g. categories: [%v]" $file $categories }}
+	{{- else }}
+		{{- range $categories }}
+			{{- if not (partial "category.html" .) }}
+				{{- errorf "%s: unknown category %q. Use one or more of: %s (projects are listed in hugo.toml, params.projects)" $file . (delimit $known ", ") }}
+			{{- end }}
+		{{- end }}
+		{{- if ne (len $categories) (len (uniq $categories)) }}
+			{{- errorf "%s: categories: lists a category twice" $file }}
+		{{- end }}
 	{{- end }}
 	{{- with .Params.social }}
 		{{- if not (reflect.IsMap .) }}

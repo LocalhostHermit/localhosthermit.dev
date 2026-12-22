@@ -1,12 +1,15 @@
 {{- /*
   A post's generated 1200x630 link preview image: assets/images/og-post.png (the site name, the
-  dotted rule and the domain; made from design/og-post.html) with the post's category and title
-  drawn on it in Roboto Mono. Hugo makes it once per title and category and caches it in
+  dotted rule and the domain; made from design/og-post.html) with the post's categories and title
+  drawn on it in Roboto Mono. Hugo makes it once per title and categories and caches it in
   resources/. The title is wrapped here, at words, to stay inside the 96px margins (Roboto Mono's
   characters are 0.6em wide), in 64px type, or 54px when it needs more than two lines; past three
   lines it's cut with "…".
 */ -}}
-{{- $category := partial "category.html" .Params.category }}
+{{- $names := slice }}
+{{- range .Params.categories }}{{ $names = $names | append (partial "category.html" .).name }}{{ end }}
+{{- /* 43 characters fit between x=162 and the right margin at 36px. */}}
+{{- $categories := delimit $names ", " | truncate 43 "…" }}
 {{- $title := .Title | plainify | htmlUnescape }}
 {{- $size := cond (gt (len $title) 52) 54 64 }}
 {{- $perLine := int (div 1008.0 (mul $size 0.6)) }}
@@ -30,7 +33,7 @@
 {{- $regular := resources.Get "fonts/RobotoMono-Regular.ttf" }}
 {{- $image := resources.Get "images/og-post.png" | images.Filter
 	(images.Text "##" (dict "font" $bold "size" 36 "color" "#dc143c" "x" 96 "y" 214))
-	(images.Text $category.name (dict "font" $regular "size" 36 "color" "#232333" "x" 162 "y" 214))
+	(images.Text $categories (dict "font" $regular "size" 36 "color" "#232333" "x" 162 "y" 214))
 	(images.Text $title (dict "font" $bold "size" $size "color" "#232333" "x" 96 "y" 280 "linespacing" 14))
 }}
 {{- return $image }}

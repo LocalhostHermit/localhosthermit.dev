@@ -25,30 +25,35 @@ expect_pass() { # <name> <front matter>
 	if grep -q ERROR <<<"$out"; then echo "FAIL  $1:"; echo "$out" | tail -3; failures=$((failures + 1)); else echo "ok    $1"; fi
 }
 
-expect_error "no category"         "no category"                 ''
-expect_error "unknown category"    'unknown category "persona"'  'category: persona'
-expect_error "unknown platform"    'unknown platform "twitter"'  $'category: blog\nsocial:\n  twitter: "Hi"'
-expect_error "one text for all"    "must list one text per platform" $'category: blog\nsocial: "Hi"'
-expect_error "empty text"          "social.x is empty"           $'category: blog\nsocial:\n  x: ""'
-expect_error "bluesky too long"    "social.bluesky is 301 characters" "category: blog
+expect_error "no categories"       "no categories"               ''
+expect_error "empty categories"    "no categories"               'categories: []'
+expect_error "unknown category"    'unknown category "persona"'  'categories: [blog, persona]'
+expect_error "not a list"          "categories: must be a list"  'categories: crdesk'
+expect_error "listed twice"        "lists a category twice"      'categories: [crdesk, crdesk]'
+expect_error "old category field"  "category: is now categories:" 'category: blog'
+expect_error "unknown platform"    'unknown platform "twitter"'  $'categories: [blog]\nsocial:\n  twitter: "Hi"'
+expect_error "one text for all"    "must list one text per platform" $'categories: [blog]\nsocial: "Hi"'
+expect_error "empty text"          "social.x is empty"           $'categories: [blog]\nsocial:\n  x: ""'
+expect_error "bluesky too long"    "social.bluesky is 301 characters" "categories: [blog]
 social:
   bluesky: \"$(printf 'a%.0s' $(seq 301))\""
-expect_error "x too long"          "social.x is 256 characters"  "category: blog
+expect_error "x too long"          "social.x is 256 characters"  "categories: [blog]
 social:
   x: \"$(printf 'a%.0s' $(seq 256))\""
 # 200 letters + 28 emoji: 228 code points, but X counts each emoji as 2, so 256.
-expect_error "x counts emoji as 2" "social.x is 256 characters"  "category: blog
+expect_error "x counts emoji as 2" "social.x is 256 characters"  "categories: [blog]
 social:
   x: \"$(printf 'a%.0s' $(seq 200))$(printf '👋%.0s' $(seq 28))\""
 # A link counts 23 whatever its length: 232 letters + space + a 60-character link = 256.
-expect_error "x counts links as 23" "social.x is 256 characters" "category: blog
+expect_error "x counts links as 23" "social.x is 256 characters" "categories: [blog]
 social:
   x: \"$(printf 'a%.0s' $(seq 232)) https://example.com/$(printf 'b%.0s' $(seq 40))\""
-expect_pass  "at the limits"       "category: crdesk
+expect_pass  "at the limits"       "categories: [crdesk]
 social:
   bluesky: \"$(printf 'a%.0s' $(seq 300))\"
   x: \"$(printf 'a%.0s' $(seq 255))\""
-expect_pass  "no social text"      'category: almost-arc'
+expect_pass  "no social text"      'categories: [almost-arc]'
+expect_pass  "blog and a project"  'categories: [blog, almost-arc]'
 
 # The sample posts: each feed lists the right ones, and the draft is left out.
 samples="$work/samples"
@@ -61,8 +66,12 @@ check_count() { # <feed> <expected items>
 }
 check_count rss.xml 3
 check_count blog/rss.xml 1
-check_count projects/crdesk/rss.xml 1
+check_count projects/crdesk/rss.xml 2 # the crdesk release, and the blog post that's also in crdesk
 check_count projects/almost-arc/rss.xml 1
+# A post in two categories lists both in the full feed.
+if grep -A12 "/posts/sample-blog-bluesky-only/</link>" "$samples/rss.xml" | tr -d '\t\n' | grep -q "<category>blog</category><category>crdesk</category>"; then
+	echo "ok    a post in two categories has both in the feed"
+else echo "FAIL  a post in two categories doesn't have both in the feed"; failures=$((failures + 1)); fi
 if grep -q "a draft" "$samples/rss.xml"; then echo "FAIL  the draft is in the feed"; failures=$((failures + 1)); else echo "ok    the draft is left out"; fi
 
 # Link preview images: one og:image per page; a post gets its generated image, which the feed's

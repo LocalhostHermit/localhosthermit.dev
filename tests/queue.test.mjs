@@ -38,7 +38,8 @@ test("queues the given posts that have share text, with their file and text", ()
 	assert.deepEqual(Object.keys(queue).sort(), ["/posts/sample-blog-bluesky-only/", "/posts/sample-crdesk-release/"]);
 	const crdesk = queue["/posts/sample-crdesk-release/"];
 	assert.equal(crdesk.file, "tests/sample-posts/sample-crdesk-release.md");
-	assert.equal(crdesk.category, "crdesk");
+	assert.deepEqual(crdesk.categories, ["crdesk"]);
+	assert.deepEqual(queue["/posts/sample-blog-bluesky-only/"].categories, ["blog", "crdesk"]);
 	assert.match(crdesk.image, /^https:\/\/localhosthermit\.dev\/images\/og-post_hu_.*\.png$/);
 	assert.match(crdesk.social.bluesky, /^crdesk 0\.5 can stack CRs/);
 	assert.ok(crdesk.social.x);

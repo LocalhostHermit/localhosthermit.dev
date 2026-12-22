@@ -2,7 +2,9 @@
 	"/posts/posts-and-feeds/": {
 		"title": "Posts and feeds on localhosthermit.dev",
 		"date": "2026-12-21T08:04:00.000Z",
-		"category": "blog",
+		"categories": [
+			"blog"
+		],
 		"file": "content/posts/posts-and-feeds.md",
 		"link": "https://localhosthermit.dev/posts/posts-and-feeds/",
 		"image": "https://localhosthermit.dev/images/og-post_hu_f77961421960e7f6.png",

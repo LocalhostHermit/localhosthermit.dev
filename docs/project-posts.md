@@ -10,8 +10,9 @@ asks for one.
 
 ## Rules
 
-- Only write updates about the project you're working on, with that project's category. Never use
-  the `blog` category: those posts are written by the owner.
+- Only write updates about the project you're working on. Its category must be in the post's
+  `categories`; add another project's only when the update is about that project too. Never add
+  `blog`: blog posts are written by the owner.
 - Never push, never open a GitHub pull request, and never edit `main`. Your post goes up as a CR in
   crdesk, and the owner publishes it.
 - Change only your post's file and its image, if it has one.
@@ -33,7 +34,7 @@ The block between the `---` lines at the top of the file:
 title: "crdesk 0.5: stacked CRs on one branch"
 date: 2026-12-21T10:00:00Z
 draft: true
-category: crdesk
+categories: [crdesk]
 description: "crdesk 0.5 reviews stacked CRs as consecutive commits on one branch."
 social:
   bluesky: "crdesk 0.5 can stack CRs as consecutive commits on one branch. When an earlier CR changes, the later ones restack and keep their approvals."
@@ -46,8 +47,9 @@ social:
   change too: a post that first goes live more than 7 days after its date isn't shared.
 - `draft: true`: always, when you first submit. A draft shows in the local preview but not on the
   live site, in the feeds, or on social media. Remove it only when the owner asks.
-- `category`: the project's id, as listed in `hugo.toml` under `params.projects` (`crdesk`,
-  `almost-arc`). It must match exactly, or the build stops.
+- `categories`: a list with your project's id, as listed in `hugo.toml` under `params.projects`
+  (`crdesk`, `almost-arc`). The post shows on each listed project's Updates and in its feed. Ids
+  must match exactly, or the build stops.
 - `description`: one sentence. It's shown in search results and as the text of the Bluesky link card.
 - `social`: the text posted on each platform, exactly as written. The post's link is added to it,
   so don't include the link. Leave a platform out to not share the post there.
@@ -57,7 +59,7 @@ social:
   The build stops if a text is too long, empty, or for a platform that isn't supported.
 - `images`: optional, a list with one image for the link card, e.g. `images: [/images/crdesk-0-5.png]`,
   with the file in `static/images/`. Without it, the site makes one at build time with the post's
-  category and title.
+  categories and title.
 
 ## Writing the post
 
@@ -109,7 +111,7 @@ Then put it up for review with crdesk (run `crdesk guide` for the full guide):
 
 1. From `~/localhosthermit.dev`, run `crdesk up`.
 2. Create a CR with base `origin/main` and head your commit. Its description says what the post
-   announces, which category it has, the exact social texts, and that it's a draft.
+   announces, its categories, the exact social texts, and that it's a draft.
 3. Run `crdesk wait --cr <id>` and wait for the owner. Answer comments, and send changes as new
    revisions.
 

@@ -1,5 +1,5 @@
 {{- /*
-  The full feed (/rss.xml): every post, whatever its category. Its items carry their category and
+  The full feed (/rss.xml): every post, whatever its categories. Its items carry their categories and
   their share text for the sharing script; see partials/feed.html.
 */ -}}
 {{- partial "feed.html" (dict "page" . "posts" (partial "posts.html" "") "description" (printf "Posts by %s" site.Title) "full" true) -}}

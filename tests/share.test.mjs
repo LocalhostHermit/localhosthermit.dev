@@ -24,7 +24,7 @@ function setup() {
 			write("unshared.json", Object.fromEntries(posts.map((p) => [`/posts/${p.slug}/`, {
 				title: p.title ?? p.slug,
 				date: "2026-12-01T10:00:00.000Z",
-				category: "blog",
+				categories: ["blog"],
 				file: `content/posts/${p.slug}.md`,
 				link: `https://localhosthermit.dev/posts/${p.slug}/`,
 				image: "https://localhosthermit.dev/og.png",

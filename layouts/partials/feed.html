@@ -4,10 +4,10 @@
     page:        the page the feed belongs to
     posts:       the posts to list, newest first
     description: the channel's description
-    full:        true for the full feed, whose items also carry their category and their share
+    full:        true for the full feed, whose items also carry their categories and their share
                  text (see below)
 
-  Each item in the full feed has a <category> with the post's category id, and the fields the
+  Each item in the full feed has a <category> for each of the post's category ids, and the fields the
   sharing script (scripts/share.mjs) reads, in the lh: namespace that feed readers ignore:
     <lh:social platform="bluesky">…</lh:social>   the exact text from the post's social: front matter
     <lh:image>…</lh:image>                         the link card image: the page's og:image (partials/_funcs/get-page-images.html)
@@ -46,7 +46,9 @@
 			<guid>{{ .Permalink }}</guid>
 			<description>{{ .Summary | transform.XMLEscape | safeHTML }}</description>
 			{{- if $full }}
-			<category>{{ .Params.category }}</category>
+			{{- range .Params.categories }}
+			<category>{{ . }}</category>
+			{{- end }}
 			{{- range $platform, $text := .Params.social }}
 			<lh:social platform="{{ $platform }}">{{ $text | transform.XMLEscape | safeHTML }}</lh:social>
 			{{- end }}
