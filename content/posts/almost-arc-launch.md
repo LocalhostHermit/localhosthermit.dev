@@ -1,9 +1,9 @@
 ---
-title: "Almost Arc"
-date: 2026-12-24T08:00:00Z
+title: "Introducing Almost Arc"
+date: 2026-12-24T06:38:00Z
 draft: true
-categories: [blog, almost-arc]
-description: "A mod for Zen that makes it almost Arc."
+categories: [almost-arc]
+description: "A mod for Zen that makes it Almost Arc."
 social:
   bluesky: |-
     Arc users grew The Browser Company to where it is. On December 22, the company pulled the rug on them, turned Arc off and pointed everyone to Dia.
