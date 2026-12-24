@@ -53,5 +53,32 @@
 				"url": "https://x.com/LocalhostHermit/status/2135254029756187081"
 			}
 		}
+	},
+	"/posts/almost-arc-launch/": {
+		"title": "Introducing Almost Arc",
+		"date": "2026-12-24T06:41:00.000Z",
+		"categories": [
+			"almost-arc"
+		],
+		"file": "content/posts/almost-arc-launch.md",
+		"link": "https://localhosthermit.dev/posts/almost-arc-launch/",
+		"image": "https://localhosthermit.dev/images/og-post_hu_47699a95cec3103.png",
+		"summary": "A mod for Zen that makes it Almost Arc.",
+		"social": {
+			"bluesky": "Arc users grew The Browser Company to where it is. On December 22, the company pulled the rug on them, turned Arc off and pointed everyone to Dia.\n\nSo I built a mod for Zen that makes it Almost Arc.\n\nInstall it at almostarc.net/#install.\n\nFree and open source. Nobody can turn it off.",
+			"x": "Arc users grew The Browser Company to where it is. On December 22, the company pulled the rug on them, turned Arc off and pointed everyone to Dia.\n\nSo I built a mod for Zen that makes it Almost Arc.\n\nFree and open source. Nobody can turn it off."
+		},
+		"shared": {
+			"bluesky": {
+				"status": "posted",
+				"at": "2026-12-24T06:45:03.113Z",
+				"url": "https://bsky.app/profile/localhosthermit.dev/post/3n5fia2eow52l"
+			},
+			"x": {
+				"status": "posted",
+				"at": "2026-12-24T06:45:03.904Z",
+				"url": "https://x.com/LocalhostHermit/status/2135990118783615187"
+			}
+		}
 	}
 }
