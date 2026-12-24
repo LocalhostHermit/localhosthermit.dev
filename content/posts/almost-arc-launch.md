@@ -7,7 +7,7 @@ social:
   bluesky: |-
     Arc users grew The Browser Company to where it is. On December 22, the company pulled the rug on them, turned Arc off and pointed everyone to Dia.
 
-    So I built a mod for Zen that makes it almost Arc.
+    So I built a mod for Zen that makes it Almost Arc.
 
     Install it at almostarc.net/#install.
 
@@ -15,14 +15,14 @@ social:
   x: |-
     Arc users grew The Browser Company to where it is. On December 22, the company pulled the rug on them, turned Arc off and pointed everyone to Dia.
 
-    So I built a mod for Zen that makes it almost Arc.
+    So I built a mod for Zen that makes it Almost Arc.
 
     Free and open source. Nobody can turn it off.
 ---
 Arc users grew The Browser Company to where it is. On December 22, the company pulled the rug on
 them, turned Arc off and pointed everyone to Dia.
 
-So I built a mod for Zen that makes it almost Arc.
+So I built a mod for Zen that makes it Almost Arc.
 
 Install it at [almostarc.net/#install](https://almostarc.net/#install).
 
