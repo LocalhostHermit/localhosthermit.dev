@@ -1,7 +1,6 @@
 ---
 title: "Introducing Almost Arc"
-date: 2026-12-24T06:38:00Z
-draft: true
+date: 2026-12-24T06:41:00Z
 categories: [almost-arc]
 description: "A mod for Zen that makes it Almost Arc."
 social:

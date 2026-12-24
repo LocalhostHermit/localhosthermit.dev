@@ -1,1 +1,17 @@
-{}
+{
+	"/posts/almost-arc-launch/": {
+		"title": "Introducing Almost Arc",
+		"date": "2026-12-24T06:41:00.000Z",
+		"categories": [
+			"almost-arc"
+		],
+		"file": "content/posts/almost-arc-launch.md",
+		"link": "https://localhosthermit.dev/posts/almost-arc-launch/",
+		"image": "https://localhosthermit.dev/images/og-post_hu_47699a95cec3103.png",
+		"summary": "A mod for Zen that makes it Almost Arc.",
+		"social": {
+			"bluesky": "Arc users grew The Browser Company to where it is. On December 22, the company pulled the rug on them, turned Arc off and pointed everyone to Dia.\n\nSo I built a mod for Zen that makes it almost Arc.\n\nInstall it at almostarc.net/#install.\n\nFree and open source. Nobody can turn it off.",
+			"x": "Arc users grew The Browser Company to where it is. On December 22, the company pulled the rug on them, turned Arc off and pointed everyone to Dia.\n\nSo I built a mod for Zen that makes it almost Arc.\n\nFree and open source. Nobody can turn it off."
+		}
+	}
+}
