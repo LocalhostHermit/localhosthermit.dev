@@ -53,9 +53,9 @@ post's path, with the same entry:
   `data/shared.json` is never queued again, even if you edit it. Posts are known by their path,
   so don't rename a shared post's file: under its new path it would be queued again.
 - **Failures are retried.** If a platform refuses a post (a bad password, no X credits, a rate
-  limit), it's marked `failed` and retried after the next deploy. The site rebuilds at least once
-  a day, so that's within a day. One platform failing doesn't stop the others; the run shows as
-  failed so you notice.
+  limit), it's marked `failed` and retried after the next deploy: the next push to `main` or
+  project release, or run Share posts by hand. One platform failing doesn't stop the others; the
+  run shows as failed so you notice.
 - **"pending" needs you.** If a post was sent but no answer came back, it may or may not have gone
   out, so it isn't retried. Every run fails and names it until you fix it by hand (below).
 - **A platform that isn't set up is skipped,** and the post moves on without it. Setting it up
@@ -90,6 +90,9 @@ x: crdesk 0.5 stacks CRs as consecutive commits on one branch.
   release is published: a text that's too long fails the run, and nothing is posted on that
   platform.
 - Pre-releases and drafts are never shared.
+- Every Share release run also rebuilds the site, so the release shows in Recent activity. Nothing
+  else rebuilds it for a release: an edited or deleted release shows as before until the next push
+  or release.
 - Only the site's projects can be shared: `hugo.toml` (`params.projects`) and each project page's
   `repo:` link.
 

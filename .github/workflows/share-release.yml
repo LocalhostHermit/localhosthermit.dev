@@ -1,7 +1,8 @@
 # Shares one release of a project on each platform in scripts/platforms/, using
 # scripts/share-release.mjs. Each project repo's own share-release.yml starts it once that release
 # has been published successfully. It can also be run by hand, as a dry run (the default) or to
-# retry the platforms that failed. See "Releases" in docs/sharing.md.
+# retry the platforms that failed. Every run also rebuilds the site, so the release shows in Recent
+# activity. See "Releases" in docs/sharing.md.
 name: Share release
 
 on:
@@ -55,3 +56,14 @@ jobs:
           if [ -n "$PLATFORMS" ]; then args+=(--platforms "$PLATFORMS"); fi
           if [ "$DRY_RUN" = true ]; then args+=(--dry-run); fi
           node scripts/share-release.mjs "${args[@]}"
+
+  # Separate from sharing, so the site rebuilds even when a platform refuses the post.
+  rebuild:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write # to start the Website workflow
+    steps:
+      - name: Start the Website workflow
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref main

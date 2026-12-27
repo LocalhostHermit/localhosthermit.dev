@@ -1,13 +1,12 @@
-# Builds the site with Hugo and publishes it with GitHub Pages: on every push to main, once a day
-# (so new project releases reach the home page's Recent activity without a commit), and by hand.
+# Builds the site with Hugo and publishes it with GitHub Pages: on every push to main, when Share
+# release starts it after a project's full release (so the release reaches the home page's Recent
+# activity without a commit), and by hand.
 # Needs Pages set to "GitHub Actions" in the repo's settings.
 name: Website
 
 on:
   push:
     branches: [main]
-  schedule:
-    - cron: '15 6 * * *'
   workflow_dispatch:
 
 permissions:
@@ -42,7 +41,7 @@ jobs:
 
       # Each post in this push with share text must be queued for sharing (scripts/queue-posts.mjs)
       # or already shared, so nothing goes live without its entry in data/unshared.json. It reads
-      # only those posts, from this build. Scheduled and manual runs have no push and skip it.
+      # only those posts, from this build. Runs started by hand or by Share release have no push and skip it.
       - name: Check the sharing queue
         if: github.event_name == 'push'
         env:
