@@ -1,5 +1,5 @@
-// X: posts the text, a blank line, then the post's link. X makes the link card itself from the
-// page's twitter: tags. X charges per post: a post with a link costs $0.20 (docs.x.com pricing,
+// X: posts the text, then a blank line and the item's link if it has one. X makes the link card
+// itself from the page's twitter: tags. X charges per post: a post with a link costs $0.20 (docs.x.com pricing,
 // December 2026), so it's only used once its secrets are set. See docs/sharing.md.
 // API: https://docs.x.com/x-api/posts/create-post
 //
@@ -33,7 +33,7 @@ function weightedLength(text) {
 	return length;
 }
 
-const fullText = (item, text) => `${text}\n\n${item.link}`;
+const fullText = (item, text) => (item.link ? `${text}\n\n${item.link}` : text);
 
 // The refresh token saved for the next run: in the X_REFRESH_TOKEN secret of the repo running
 // the workflow. gh reads the value from stdin, so it never appears in a command line or the log.
@@ -75,7 +75,7 @@ export default {
 	configured: (env) => Boolean(env.X_CLIENT_ID && env.X_CLIENT_SECRET && env.X_REFRESH_TOKEN && env.X_SECRETS_TOKEN),
 	limit: 280,
 	// The count includes the blank line and link that are added, so the limit is X's own 280.
-	length: (text) => weightedLength(`${text}\n\nhttps://x`),
+	length: (text, item) => weightedLength(item.link ? `${text}\n\nhttps://x` : text),
 
 	preview: (item, text) => ({ text: fullText(item, text) }),
 

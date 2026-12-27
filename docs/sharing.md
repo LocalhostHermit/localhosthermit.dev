@@ -81,14 +81,14 @@ x: crdesk 0.5 stacks CRs as consecutive commits on one branch.
 
 - Each `platform:` line starts that platform's text; following lines continue it. Leave a platform
   out to not share there.
-- The text is posted as written, with a link to the release page. On Bluesky the card shows the
-  release name, the project's description from its page here, and GitHub's preview image.
+- The text is posted as written and nothing is added: no link to the release and no link card.
+  Put a link in the text if you want one; X then shows its own card for it.
 - A shared release is only on the platforms, not a post on this site: it isn't on `/posts/`, in the
   feeds, in a project's Updates, or in `data/`. The home page's Recent activity lists releases,
   shared or not.
-- Limits are the same as for posts (Bluesky 300, X 255), but nothing checks them before the
-  release is published: a text that's too long fails the run, and nothing is posted on that
-  platform.
+- The limits are Bluesky 300 and X 280 (a post gets 255 on X, since its link is added). Nothing
+  checks them before the release is published: a text that's too long fails the run, and nothing
+  is posted on that platform.
 - Pre-releases and drafts are never shared.
 - Every Share release run also rebuilds the site, so the release shows in Recent activity. Nothing
   else rebuilds it for a release: an edited or deleted release shows as before until the next push

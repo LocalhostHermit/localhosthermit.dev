@@ -35,15 +35,14 @@ function setup(releases) {
 	};
 }
 
-test("shares the release with the exact multi-line text and a card for the release page", () => {
+test("shares the release with the exact multi-line text, and no link or card", () => {
 	const t = setup([{ tag: "v0.5.0", notes: share("bluesky: crdesk 0.5 stacks CRs.\nSecond line.\nx: On X.") }]);
 	const r = t.run(["--repo", "LocalhostHermit/crdesk", "--tag", "v0.5.0"], { x: true });
 	assert.equal(r.code, 0, r.out);
 	const [bsky, onX] = t.posted();
 	assert.equal(bsky.body.record.text, "crdesk 0.5 stacks CRs.\nSecond line.");
-	assert.equal(bsky.body.record.embed.external.uri, "https://github.com/LocalhostHermit/crdesk/releases/tag/v0.5.0");
-	assert.equal(bsky.body.record.embed.external.title, "crdesk v0.5.0");
-	assert.equal(onX.body.text, "On X.\n\nhttps://github.com/LocalhostHermit/crdesk/releases/tag/v0.5.0");
+	assert.equal(bsky.body.record.embed, undefined);
+	assert.equal(onX.body.text, "On X.");
 });
 
 test("no share block, a pre-release or a draft: nothing is shared", () => {

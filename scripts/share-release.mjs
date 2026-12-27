@@ -11,7 +11,7 @@
 //   -->
 //
 // Each "platform:" line starts that platform's text; lines after it, up to the next "platform:"
-// line, continue it. It's posted as written, with a link to the release page. No block, a draft or
+// line, continue it. It's posted as written, with no link and no link card. No block, a draft or
 // a pre-release: nothing is shared. Nothing is recorded: each run shares the release it's given.
 //
 // Options:
@@ -47,7 +47,7 @@ async function projects() {
 		const field = (name) => page.match(new RegExp(`^${name}:\\s*(.+)$`, "m"))?.[1].trim();
 		const repo = field("repo")?.match(/^https:\/\/github\.com\/([^/]+\/[^/]+?)\/?$/)?.[1];
 		if (!repo) throw new Error(`content/projects/${id}.md has no GitHub repo: link`);
-		return { id, repo, name: field("title") ?? id, description: field("description") ?? "" };
+		return { id, repo, name: field("title") ?? id };
 	}));
 }
 
@@ -95,12 +95,9 @@ for (const id of Object.keys(social)) {
 	if (!platforms.some((p) => p.id === id)) throw new Error(`the share block names an unknown platform "${id}"`);
 }
 
+// No link, so the platforms post the text alone. The title only names the release in the log.
 const item = {
-	link: release.html_url,
 	title: release.name && release.name !== release.tag_name ? release.name : `${project.name} ${release.tag_name}`,
-	summary: project.description,
-	// GitHub's preview image for the release page.
-	image: `https://opengraph.githubassets.com/1/${project.repo}/releases/tag/${encodeURIComponent(release.tag_name)}`,
 };
 
 const only = opts.platforms?.split(",").map((s) => s.trim()).filter(Boolean);
@@ -113,7 +110,7 @@ for (const platform of platforms) {
 		console.log(`${platform.name}: not set up (${platform.setup}), skipped`);
 		continue;
 	}
-	const length = platform.length(text);
+	const length = platform.length(text, item);
 	if (length > platform.limit) {
 		console.log(`${label}: the text is ${length} characters, over ${platform.name}'s ${platform.limit}; not posted`);
 		problems++;

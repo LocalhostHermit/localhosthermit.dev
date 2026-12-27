@@ -61,7 +61,7 @@ for (const [key, item] of Object.entries(unshared)) {
 			problems++;
 			continue;
 		}
-		const length = platform.length(text);
+		const length = platform.length(text, item);
 		if (length > platform.limit) {
 			console.log(`${label}: the text is ${length} characters, over ${platform.name}'s ${platform.limit}; not posted`);
 			item.shared[platform.id] = { status: "failed", at: new Date().toISOString(), error: "text too long" };
